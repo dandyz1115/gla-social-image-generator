@@ -5,12 +5,12 @@
       "name": "矿泉水赞助商",
       "quantity": 1,
       "note": "",
-      "recommended": false,
+      "recommended": true,
       "posterIsPlaceholder": false,
-      "poster": "originals/919dc8b5c303f5898a40.png",
-      "posterEn": "originals/4474cb700acc95b46aa9.png",
-      "thumbnail": "thumbs/919dc8b5c303f5898a40.webp",
-      "thumbnailEn": "thumbs/4474cb700acc95b46aa9.webp"
+      "poster": "originals/7a4144b6a135fda783d6.png",
+      "posterEn": "originals/7c1eb2df999b05e7c5fd.png",
+      "thumbnail": "thumbs/7a4144b6a135fda783d6.webp",
+      "thumbnailEn": "thumbs/7c1eb2df999b05e7c5fd.webp"
     },
     {
       "name": "万能转换头赞助商",
