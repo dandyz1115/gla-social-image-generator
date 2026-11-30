@@ -1,5 +1,24 @@
 [
   {
+    "company": "矿泉水赞助商",
+    "owner": "",
+    "type": "矿泉水赞助商",
+    "size": "",
+    "variant": "待售名额 × 1 · 中英文独立海报",
+    "filename": "GLA深圳2027-矿泉水赞助-中文海报.png",
+    "original": "originals/919dc8b5c303f5898a40.png",
+    "thumbnail": "thumbs/919dc8b5c303f5898a40.webp",
+    "companyEn": "Mineral Water Sponsorship",
+    "thumbnailEn": "thumbs/4474cb700acc95b46aa9.webp",
+    "variantEn": "Available slots × 1 · Product-specific poster",
+    "priority": "其他待售",
+    "recommended": false,
+    "quantity": 1,
+    "originalEn": "originals/4474cb700acc95b46aa9.png",
+    "filenameEn": "GLA深圳2027-矿泉水赞助-英文海报.png",
+    "posterIsPlaceholder": false
+  },
+  {
     "company": "万能转换头赞助商",
     "owner": "",
     "type": "万能转换头赞助商",

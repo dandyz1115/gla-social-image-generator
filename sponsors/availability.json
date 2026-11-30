@@ -1,6 +1,17 @@
 {
-  "updated": "2026-11-27",
+  "updated": "2026-11-30",
   "items": [
+    {
+      "name": "矿泉水赞助商",
+      "quantity": 1,
+      "note": "",
+      "recommended": false,
+      "posterIsPlaceholder": false,
+      "poster": "originals/919dc8b5c303f5898a40.png",
+      "posterEn": "originals/4474cb700acc95b46aa9.png",
+      "thumbnail": "thumbs/919dc8b5c303f5898a40.webp",
+      "thumbnailEn": "thumbs/4474cb700acc95b46aa9.webp"
+    },
     {
       "name": "万能转换头赞助商",
       "quantity": 1,
