@@ -1,5 +1,25 @@
 [
   {
+    "company": "茶歇赞助商（含标展）",
+    "owner": "",
+    "type": "茶歇赞助商",
+    "size": "",
+    "variant": "待售名额 × 4 · 3×3 标展与茶歇立牌效果示意",
+    "filename": "GLA深圳2027-茶歇赞助-含标展斜切版-中文-20261201.png",
+    "original": "originals/c32adfbfcaff1592fbcb.png",
+    "thumbnail": "thumbs/c32adfbfcaff1592fbcb.webp",
+    "companyEn": "Coffee Break Sponsorship (with Booth)",
+    "thumbnailEn": "thumbs/453bba6d2f8c6802f1b6.webp",
+    "variantEn": "Available slots × 4 · 3×3 booth and coffee break signage mockup",
+    "priority": "其他待售",
+    "recommended": false,
+    "quantity": 4,
+    "originalEn": "originals/453bba6d2f8c6802f1b6.png",
+    "filenameEn": "GLA深圳2027-茶歇赞助-含标展斜切版-英文-20261201.png",
+    "posterIsPlaceholder": false,
+    "variantOf": "茶歇赞助商"
+  },
+  {
     "company": "矿泉水赞助商（拼图版）",
     "owner": "",
     "type": "矿泉水赞助商",

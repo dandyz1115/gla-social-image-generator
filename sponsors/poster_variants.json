@@ -1,5 +1,16 @@
 [
   {
+    "product": "茶歇赞助商",
+    "title": "茶歇赞助商（含标展）",
+    "titleEn": "Coffee Break Sponsorship (with Booth)",
+    "posters": {
+      "zh": "GLA深圳2027-茶歇赞助-含标展斜切版-中文-20261201.png",
+      "en": "GLA深圳2027-茶歇赞助-含标展斜切版-英文-20261201.png"
+    },
+    "description": "3×3 标展与茶歇立牌效果示意",
+    "descriptionEn": "3×3 booth and coffee break signage mockup"
+  },
+  {
     "product": "矿泉水赞助商",
     "title": "矿泉水赞助商（拼图版）",
     "titleEn": "Mineral Water Sponsorship (Collage)",
