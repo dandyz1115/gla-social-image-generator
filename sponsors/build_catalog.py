@@ -75,6 +75,8 @@ PRODUCTS = (
     ('深圳2027/GLA深圳2027-晚宴抽奖礼品赞助-英文海报.png', 'GLA 深圳 2027 晚宴抽奖礼品赞助', '', '晚宴抽奖礼品赞助商', '英文招商海报 · YOUR LOGO赞助位 · 含报名二维码'),
     ('深圳2027/GLA深圳2027-矿泉水赞助-中文海报.png', 'GLA 深圳 2027 矿泉水赞助', '', '矿泉水', '中文招商海报 · YOUR LOGO赞助位 · 含报名二维码'),
     ('深圳2027/GLA深圳2027-矿泉水赞助-英文海报.png', 'GLA 深圳 2027 矿泉水赞助', '', '矿泉水', '英文招商海报 · YOUR LOGO赞助位 · 含报名二维码'),
+    ('深圳2027/GLA深圳2027-矿泉水赞助-拼图版-中文海报-20261201-v2.png', 'GLA 深圳 2027 矿泉水赞助 四场景拼图版', '', '矿泉水', '中文拼图海报 · 四场景 · 原版式 · 含报名二维码'),
+    ('深圳2027/GLA深圳2027-矿泉水赞助-拼图版-英文海报-20261201-v2.png', 'GLA 深圳 2027 矿泉水赞助 四场景拼图版', '', '矿泉水', '英文拼图海报 · 四场景 · 原版式 · 含报名二维码'),
     ("Vanessa/TCL-白色迷你订书机-赞助效果图-2K.png", "TCL", "Vanessa", "订书机", "白色迷你款 · 展会场景"),
     ("Ivy/Marsa Shipping-纸张赞助效果图-2K.png", "Marsa Shipping", "Ivy", "纸张", "英文服务清单 · 双页平铺"),
     ("深圳2027/GLA深圳2027-大头贴相册-展会手持效果图.png", "GLA 深圳 2027 大头贴相册", "", "大头贴相册", "展会手持场景"),
@@ -121,7 +123,10 @@ def build(source):
     english_names = {'矿泉水赞助商': 'Mineral Water Sponsorship', '万能转换头赞助商': 'Universal Travel Adapter Sponsorship', '订书机赞助商': 'Stapler Sponsorship', '大会护照手册赞助商': 'Conference Passport Sponsorship', '演讲赞助商': 'Speaking Sponsorship', 'Wi-Fi赞助商': 'Wi-Fi Sponsorship', '资料宣传册赞助商': 'Promotional Brochure Sponsorship', '一对一系统赞助商': '1-on-1 System Sponsorship', '广告牌赞助商': 'Billboard Sponsorship', '吊旗赞助商': 'Hanging Banner Sponsorship', '深圳一日游赞助商': 'Shenzhen Day Tour Sponsorship', 'GLA APP赞助商': 'GLA App Sponsorship', '行李吊牌赞助商': 'Luggage Tag Sponsorship', '16届大会线上相册赞助商': 'Conference Online Album Sponsorship', '大会指引牌赞助商': 'Wayfinding Sign Sponsorship', '女性论坛礼品赞助商': 'W.I.L.L Club Forum Gift Sponsorship', '福田会展中心主入口视频投放赞助商': 'Main Entrance Video Advertising', '拍立得相纸赞助商': 'Instant Photo Paper Sponsorship', '总冠名': 'Title Sponsorship', '协办单位': 'Co-organizer', '战略合作伙伴': 'Strategic Partner', '支持单位': 'Supporting Organization', '欢迎晚宴冠名': 'Gala Dinner Title Sponsorship', '鸡尾酒会冠名': 'Cocktail Reception Title Sponsorship', '酒水赞助商': 'Beverage Sponsorship', '自助午餐赞助商': 'Buffet Lunch Sponsorship', '欢迎晚宴桌号赞助商': 'Gala Dinner Table Number Sponsorship', '室内打卡点赞助商': 'Indoor Photo Spot Sponsorship', '茶歇赞助商': 'Coffee Break Sponsorship', '鸡尾酒会桌号赞助商': 'Cocktail Reception Table Number Sponsorship', '无声视频赞助商': 'Silent Video Sponsorship', '晚宴抽奖礼品赞助商': 'Gala Lucky Draw Gift Sponsorship'}
     english_notes = {"资料宣传册赞助商": "Brochures in delegate backpacks / on opening ceremony tables", "广告牌赞助商": "3m × 5m", "吊旗赞助商": "Exclusive package available on request", "女性论坛礼品赞助商": "SHEO only"}
     overrides = json.loads((HERE / "poster_overrides.json").read_text())
+    variant_path = HERE / 'poster_variants.json'
+    variants = json.loads(variant_path.read_text()) if variant_path.exists() else []
     poster_filenames = {filename for pair in overrides.values() for filename in pair.values()}
+    poster_filenames.update(filename for variant in variants for filename in variant['posters'].values())
     poster_assets = {entry["filename"]: entry for entry in entries if entry["filename"] in poster_filenames}
     legacy_entries = [entry for entry in entries if entry["filename"] not in poster_filenames]
     entries = [
@@ -144,6 +149,18 @@ def build(source):
                      posterIsPlaceholder=False)
         entry["variant"] = entry["variant"].replace("统一海报示例（待替换）", "中英文独立海报")
         entry["variantEn"] = entry["variantEn"].replace("Shared sample (pending replacement)", "Product-specific poster")
+    # Extra poster versions share an existing product and its available slots.
+    for variant in reversed(variants):
+        base = next(entry for entry in entries if entry['company'] == variant['product'])
+        zh = poster_assets[variant['posters']['zh']]
+        en = poster_assets[variant['posters']['en']]
+        extra = dict(base, company=variant['title'], companyEn=variant['titleEn'],
+                     original=zh['original'], thumbnail=zh['thumbnail'], filename=zh['filename'],
+                     originalEn=en['original'], thumbnailEn=en['thumbnail'], filenameEn=en['filename'],
+                     variant='待售名额 × ' + str(base['quantity']) + ' · ' + variant['description'],
+                     variantEn='Available slots × ' + str(base['quantity']) + ' · ' + variant['descriptionEn'],
+                     variantOf=variant['product'], posterIsPlaceholder=False)
+        entries.insert(0, extra)
     entries = entries + legacy_entries
     (HERE / "catalog.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
