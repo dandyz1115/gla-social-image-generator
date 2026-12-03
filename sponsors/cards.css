@@ -3,3 +3,54 @@
 .card-languages{display:flex;gap:6px;margin-top:8px}
 .card-languages button{font:inherit;cursor:pointer;padding:5px 10px;border:1px solid #dae5ef;border-radius:4px;background:white;color:#004ea2}
 .card-languages button[aria-pressed="true"]{background:#004ea2;border-color:#004ea2;color:white}
+
+.doubao-kit-details {
+  flex: 1 0 100%;
+  min-width: 0;
+  border-top: 1px solid #bdd7f0;
+  padding-top: 4px;
+}
+.doubao-kit summary {
+  width: fit-content;
+  padding: 6px 0;
+  color: var(--blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+.doubao-kit :is(summary, pre):focus-visible {
+  outline: 2px solid #0088c4;
+  outline-offset: 2px;
+}
+.doubao-kit #doubao-copy-status {
+  margin: 0;
+  color: var(--blue);
+}
+.doubao-kit pre {
+  margin: 4px 0 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.doubao-demo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 4px 0 10px;
+}
+.doubao-demo figure { margin: 0; }
+.doubao-demo figcaption { margin-bottom: 6px; font-weight: 700; }
+.doubao-demo a { display: block; }
+.doubao-demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+@media (max-width: 680px) {
+  .doubao-demo { grid-template-columns: minmax(0, 1fr); }
+}

@@ -7,9 +7,10 @@
   <title>赞助产品效果图 · GLA 业务工具</title>
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../booths/gallery.css?v=5">
+  <link rel="stylesheet" href="../booths/gallery.css?v=7">
   <script src="./gallery.js?v=8" defer></script>
-  <link rel="stylesheet" href="./cards.css?v=7">
+  <link rel="stylesheet" href="./cards.css?v=8">
+  <script src="./doubao.js" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -29,6 +30,51 @@
       <h1>赞助产品效果图</h1>
       <p>按产品、品牌或归属人查找，预览并下载原图。</p>
     </header>
+    <section class="booth-kit doubao-kit" aria-labelledby="doubao-title">
+      <div>
+        <h2 id="doubao-title">豆包自助提示词</h2>
+        <p>从下方下载海报模板原图，和客户 Logo 一起上传到豆包，再粘贴提示词。</p>
+      </div>
+      <button class="primary" id="copy-doubao-prompt" type="button" hidden>复制提示词</button>
+      <div class="doubao-kit-details">
+        <p id="doubao-copy-status" role="status"></p>
+        <details id="doubao-prompt-details">
+          <summary>查看完整提示词</summary>
+          <pre id="doubao-prompt" tabindex="0">请把我上传的 GLA 赞助海报模板，做成客户专属的完整海报。
+
+我会上传至少一张客户 Logo 和一张海报模板，也可能上传多张模板。图片顺序不限，请根据内容识别客户 Logo 和海报模板。海报上原有的 GLA 标识属于模板。
+
+客户公司名：【有就填客户确认的完整名称，没有就留空】
+
+以每张模板为底图，只修改右侧产品或场景中原有的“YOUR LOGO”品牌位。换上客户 Logo，保留 Logo 的原色、比例和字形，按产品表面的角度和光影贴合，让它看起来像实际印上去的。
+
+- 客户只提供 Logo 时，品牌位只显示 Logo，无需另外加公司名。
+- 客户同时提供 Logo 和公司名时，把公司名排在 Logo 下方，按提供的拼写、大小写和标点照抄。如果 Logo 已清楚包含同一个完整公司名，显示一次即可。
+
+保留原海报的版式、GLA 标识、标题、大会数据、报名二维码和原有首推角标。右侧的产品、场景、角度和光线也沿用模板。
+
+每张模板分别输出一张完整的高清 PNG 海报。成品的像素宽度和高度必须与对应模板完全一致。例如，模板是 2048 × 1536 像素，成品也必须是 2048 × 1536 像素。多张模板请分别出图，每张都按自己的原始尺寸输出。</pre>
+        </details>
+        <details>
+          <summary>操作示意图</summary>
+          <div class="doubao-demo">
+            <figure>
+              <figcaption>上传 Logo 和模板，粘贴提示词</figcaption>
+              <a href="./guides/doubao-upload.jpg">
+                <img src="./guides/doubao-upload.jpg" width="1232" height="636" loading="lazy" alt="查看豆包上传客户 Logo、四张模板和发送提示词的截图原图">
+              </a>
+            </figure>
+            <figure>
+              <figcaption>生成结果预览</figcaption>
+              <a href="./guides/doubao-result.jpg">
+                <img src="./guides/doubao-result.jpg" width="950" height="567" loading="lazy" alt="查看广告牌赞助海报换上客户 Logo 后的豆包出图截图原图">
+              </a>
+            </figure>
+          </div>
+          <p class="doubao-proofing">下载后，对照模板核对公司名、海报文字和像素尺寸，并用手机扫描报名二维码确认可用。</p>
+        </details>
+      </div>
+    </section>
     <section class="filters sponsor-filters" aria-label="搜索与筛选">
       <label>搜索<input id="search" type="search" placeholder="例如行李牌、相册、吊旗" autocomplete="off"></label>
       <label>归属人<select id="owner"><option value="">全部</option></select></label>
