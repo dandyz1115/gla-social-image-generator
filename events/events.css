@@ -248,6 +248,17 @@
   text-decoration-color: #b5c9db;
 }
 .event-archive-item a:hover { color: var(--blue); }
+.event-archive-milestone {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fff2d9;
+  color: #714500;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
 @media (max-width: 860px) {
   .event-archive-years { grid-template-columns: minmax(0, 1fr); }
 }
