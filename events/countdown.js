@@ -52,8 +52,23 @@ async function initializeEventCountdown() {
       timeZone: "UTC",
       month: english ? "short" : "long",
       day: "numeric",
-      weekday: "long",
     });
+
+    function formatEventDates(startsAt, endsAt) {
+      if (english || startsAt.getTime() === endsAt.getTime()) {
+        return dateFormatter.formatRange(startsAt, endsAt);
+      }
+
+      const startYear = startsAt.getUTCFullYear();
+      const endYear = endsAt.getUTCFullYear();
+      if (startYear !== endYear) {
+        return `${startYear}年${dateFormatter.format(startsAt)}–${endYear}年${dateFormatter.format(endsAt)}`;
+      }
+      if (startsAt.getUTCMonth() === endsAt.getUTCMonth()) {
+        return `${startsAt.getUTCMonth() + 1}月${startsAt.getUTCDate()}–${endsAt.getUTCDate()}日`;
+      }
+      return `${dateFormatter.format(startsAt)}–${dateFormatter.format(endsAt)}`;
+    }
 
     const items = events.flatMap((event, index) => {
       const days = daysUntil[index];
@@ -69,10 +84,11 @@ async function initializeEventCountdown() {
       const name = document.createElement("span");
       name.className = "event-countdown-name";
       name.textContent = english ? event.nameEn : event.name;
-      const date = document.createElement("time");
+      const date = document.createElement("span");
+      date.className = "event-countdown-date";
       const startsAt = new Date(event.start * dayLength);
-      date.dateTime = startsAt.toISOString().slice(0, 10);
-      date.textContent = dateFormatter.format(startsAt);
+      const endsAt = new Date(event.end * dayLength);
+      date.textContent = formatEventDates(startsAt, endsAt);
       description.append(name, date);
 
       const status = document.createElement("strong");

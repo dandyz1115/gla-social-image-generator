@@ -49,7 +49,7 @@
   overflow-wrap: anywhere;
 }
 .event-countdown-name { font-size: clamp(16px, 1.45vw, 21px); font-weight: 700; line-height: 1.25; }
-.event-countdown-description time { color: #d5e4f2; font-size: 14px; }
+.event-countdown-date { color: #d5e4f2; font-size: 14px; }
 .event-countdown-status {
   display: inline-flex;
   align-items: baseline;
