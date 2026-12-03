@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="查看 GLA 全球行 2026–2027 年活动日期、地点和详情。">
+  <title>GLA 活动日程 · GLA 业务工具</title>
+  <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./events.css">
+  <script src="./countdown.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <img src="../assets/gla-blue.svg" width="104" height="37" alt="GLA Global Logistics Alliance">
+      <nav class="tool-nav" aria-label="业务工具">
+        <a href="../">社媒图生成</a>
+        <a href="../email.html">邮件素材</a>
+        <a href="../booths/">展位效果图</a>
+        <a href="../sponsors/">赞助产品效果图</a>
+        <a href="../business-pdfs/">业务 PDF 资料</a>
+        <a href="./" aria-current="page">GLA 活动日程</a>
+      </nav>
+    </div>
+  </header>
+  <aside class="event-countdown" aria-label="近期活动倒计时" hidden>
+    <div class="event-countdown-inner">
+      <h2>近 14 天活动</h2>
+      <ul class="event-countdown-list"></ul>
+      <a class="event-countdown-link" href="./#event-schedule">查看完整日程 →</a>
+    </div>
+  </aside>
+  <main class="event-library">
+    <header class="intro" id="event-schedule">
+      <h1>GLA 活动日程</h1>
+      <p>GLA 全球行 2026–2027 · 倒计时按活动当地日期计算</p>
+    </header>
+    <div class="event-grid" role="region" aria-label="全球行活动卡片" tabindex="0">
+      <article class="event-card" id="cilf-shenzhen" data-event="深圳物博会" data-time-zone="Asia/Shanghai">
+        <img src="./images/shenzhen.png" alt="" width="720" height="360">
+        <div class="event-card-body">
+          <p class="event-card-location">中国 · 深圳</p>
+          <h2>中国（深圳）国际物流与供应链博览会（CILF 2026）</h2>
+          <p><time datetime="2026-12-02">2026年12月2日</time>–<time datetime="2026-12-04">4日</time></p>
+          <a href="https://scmfair.com/zh/event-highlightscn/agenda/agenda-2026/">活动官网</a>
+        </div>
+      </article>
+      <article class="event-card" id="iics-mumbai" data-event="印度 IICS" data-time-zone="Asia/Kolkata">
+        <img src="./images/mumbai.png" alt="" width="720" height="360">
+        <div class="event-card-body">
+          <p class="event-card-location">印度 · 孟买</p>
+          <h2>印度国际货运与物流展览会（IICS 2026）</h2>
+          <p><time datetime="2026-12-02">2026年12月2日</time>–<time datetime="2026-12-04">4日</time></p>
+          <a href="https://www.iicsexpo.com/iics-2026-mumbai-edition">活动官网</a>
+        </div>
+      </article>
+      <article class="event-card" id="logistex-muscat" data-event="阿曼 LogistEX" data-time-zone="Asia/Muscat">
+        <img src="./images/muscat.jpg" alt="" width="720" height="360">
+        <div class="event-card-body">
+          <p class="event-card-location">阿曼 · 马斯喀特</p>
+          <h2>阿曼 LogistEX 2026 物流展览暨会议</h2>
+          <p><time datetime="2026-12-08">2026年12月8日</time>–<time datetime="2026-12-09">9日</time></p>
+          <a href="https://logistex.global/">活动官网</a>
+        </div>
+      </article>
+      <article class="event-card" id="transport-logistic-munich" data-event="慕尼黑物流展" data-time-zone="Europe/Berlin">
+        <img src="./images/munich.png" alt="" width="720" height="360" loading="lazy">
+        <div class="event-card-body">
+          <p class="event-card-location">德国 · 慕尼黑</p>
+          <h2>2027 慕尼黑国际物流博览会</h2>
+          <p><time datetime="2027-04-26">2027年4月26日</time>–<time datetime="2027-04-29">29日</time></p>
+          <a href="https://messe-muenchen.de/en/events/transport-logistic/">活动官网</a>
+        </div>
+      </article>
+      <article class="event-card" id="gla-16-shenzhen" data-event="第十六届 GLA 大会" data-time-zone="Asia/Shanghai">
+        <img src="./images/shenzhen.png" alt="" width="720" height="360" loading="lazy">
+        <div class="event-card-body">
+          <p class="event-card-location">中国 · 深圳</p>
+          <h2>第十六届GLA全球物流企业大会</h2>
+          <p><time datetime="2027-05-06">2027年5月6日</time>–<time datetime="2027-05-09">9日</time></p>
+          <p>深圳会展中心（福田）2号馆</p>
+          <a href="https://www.glafamilyevent.com/en/home">活动官网</a>
+        </div>
+      </article>
+    </div>
+    <p class="event-scroll-hint">左右滑动查看更多活动</p>
+  </main>
+</body>
+</html>

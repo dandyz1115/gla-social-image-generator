@@ -7,6 +7,8 @@
   <title>邮件素材 · GLA 业务工具</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=business">
+  <link rel="stylesheet" href="./events/events.css">
+  <script src="./events/countdown.js" defer></script>
 </head>
 <body>
 
@@ -19,9 +21,17 @@
         <a href="./booths/">展位效果图</a>
         <a href="./sponsors/">赞助产品效果图</a>
         <a href="./business-pdfs/">业务 PDF 资料</a>
+        <a href="./events/">GLA 活动日程</a>
       </nav>
     </div>
   </header>
+  <aside class="event-countdown" aria-label="近期活动倒计时" hidden>
+    <div class="event-countdown-inner">
+      <h2>近 14 天活动</h2>
+      <ul class="event-countdown-list"></ul>
+      <a class="event-countdown-link" href="./events/">查看完整日程 →</a>
+    </div>
+  </aside>
   <main class="email-library">
     <div class="intro">
       <h1>邮件素材</h1>
