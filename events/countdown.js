@@ -4,6 +4,26 @@ async function initializeEventCountdown() {
   const scheduleLink = banner.querySelector(".event-countdown-link");
   const scheduleUrl = new URL(scheduleLink.href);
   const languagePicker = document.querySelector(".event-language");
+  const clock = banner.querySelector(".event-countdown-clock");
+  const clockFormatter = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+
+  function renderClock() {
+    if (!clock) return;
+    const now = new Date();
+    const label = document.documentElement.lang === "en" ? "Beijing time" : "北京时间";
+    clock.dateTime = now.toISOString();
+    clock.textContent = `${label} ${clockFormatter.format(now)}`;
+    clock.hidden = false;
+  }
+
   const dayLength = 86400000;
   const getDay = date => Date.parse(date) / dayLength;
   let schedule = document;
@@ -152,6 +172,7 @@ async function initializeEventCountdown() {
         window.history.replaceState(null, "", url);
       }
       renderCountdown();
+      renderClock();
     }
 
     for (const button of buttons) {
@@ -162,6 +183,8 @@ async function initializeEventCountdown() {
   }
 
   renderCountdown();
+  renderClock();
+  setInterval(renderClock, 1000);
   setInterval(renderCountdown, 60000);
   window.addEventListener("pageshow", renderCountdown);
 }

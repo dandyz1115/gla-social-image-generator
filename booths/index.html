@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./gallery.css?v=7">
   <script src="./gallery.js?v=5" defer></script>
-  <link rel="stylesheet" href="../events/events.css?v=4">
-  <script src="../events/countdown.js?v=4" defer></script>
+  <link rel="stylesheet" href="../events/events.css?v=5">
+  <script src="../events/countdown.js?v=5" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -22,13 +22,16 @@
         <a href="./" aria-current="page">展位效果图</a>
         <a href="../sponsors/">赞助产品效果图</a>
         <a href="../business-pdfs/">业务 PDF 资料</a>
-        <a href="../events/">GLA 活动日程</a>
+        <a href="../events/">GLA活动日程</a>
       </nav>
     </div>
   </header>
   <aside class="event-countdown" aria-label="近期活动倒计时" hidden>
     <div class="event-countdown-inner">
-      <h2>近期活动</h2>
+      <div class="event-countdown-heading">
+        <h2>近期活动</h2>
+        <time class="event-countdown-clock" hidden></time>
+      </div>
       <ul class="event-countdown-list"></ul>
       <a class="event-countdown-link" href="../events/">查看完整日程 →</a>
     </div>

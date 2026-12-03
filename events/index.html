@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="查看 GLA 全球行 2026–2027 年活动日期、地点和详情。">
-  <title>GLA 活动日程 · GLA 业务工具</title>
+  <meta name="description" content="查看GLA全球行 2026–2027 年活动日期、地点和详情。">
+  <title>GLA活动日程 · GLA业务工具</title>
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="./events.css?v=4">
-  <script src="./countdown.js?v=4" defer></script>
+  <link rel="stylesheet" href="./events.css?v=5">
+  <script src="./countdown.js?v=5" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -20,13 +20,16 @@
         <a href="../booths/" data-en="Booth Mockups">展位效果图</a>
         <a href="../sponsors/" data-en="Sponsorship Mockups">赞助产品效果图</a>
         <a href="../business-pdfs/" data-en="Business PDFs">业务 PDF 资料</a>
-        <a href="./" aria-current="page" data-en="GLA Event Schedule">GLA 活动日程</a>
+        <a href="./" aria-current="page" data-en="GLA Event Schedule">GLA活动日程</a>
       </nav>
     </div>
   </header>
   <aside class="event-countdown" aria-label="近期活动倒计时" data-en-label="Event countdowns" hidden>
     <div class="event-countdown-inner">
-      <h2 data-en="Upcoming Events">近期活动</h2>
+      <div class="event-countdown-heading">
+        <h2 data-en="Upcoming Events">近期活动</h2>
+        <time class="event-countdown-clock" hidden></time>
+      </div>
       <ul class="event-countdown-list"></ul>
       <a class="event-countdown-link" href="./#event-schedule" data-en="View full schedule →">查看完整日程 →</a>
     </div>
@@ -34,8 +37,8 @@
   <main class="event-library">
     <header class="intro event-intro" id="event-schedule">
       <div>
-        <h1 data-en="GLA Event Schedule">GLA 活动日程</h1>
-        <p data-en="GLA Global Tour 2026–2027 · Countdowns use local event dates">GLA 全球行 2026–2027 · 倒计时按活动当地日期计算</p>
+        <h1 data-en="GLA Event Schedule">GLA活动日程</h1>
+        <p data-en="GLA Global Tour 2026–2027 · Countdowns use local event dates">GLA全球行 2026–2027 · 倒计时按活动当地日期计算</p>
       </div>
       <div class="event-language" role="group" aria-label="网页语言" data-en-label="Page language" hidden>
         <button class="quiet" type="button" lang="zh-CN" data-event-language="zh-CN" aria-pressed="true">中文</button>
@@ -91,7 +94,7 @@
           </div>
         </div>
       </article>
-      <article class="event-card" id="gla-16-shenzhen" data-event="第十六届 GLA 大会" data-event-en="16th GLA Conference" data-time-zone="Asia/Shanghai">
+      <article class="event-card" id="gla-16-shenzhen" data-event="第十六届GLA大会" data-event-en="16th GLA Conference" data-time-zone="Asia/Shanghai">
         <img src="./images/shenzhen.jpg" alt="" width="1920" height="1258" loading="lazy">
         <div class="event-card-body">
           <p class="event-card-location" data-en="Shenzhen, China">中国 · 深圳</p>
@@ -106,6 +109,178 @@
       </article>
     </div>
     <p class="event-scroll-hint" data-en="Swipe to see more events">左右滑动查看更多活动</p>
+    <details class="event-archive" id="past-events">
+      <summary>
+        <span class="event-archive-title" data-en="Past Events">往期活动</span>
+        <span class="event-archive-period">2025–2026</span>
+      </summary>
+      <div class="event-archive-years">
+        <section aria-labelledby="event-archive-2026">
+          <h3 id="event-archive-2026">2026</h3>
+          <ul class="event-archive-list">
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-12-01" data-en="Dec 1">12月1日</time></div>
+            <div>
+              <a href="https://www.10100.com/hd/158773846" data-en="WAA International Logistics Networking Event">穗空同盟国际物流交流会</a>
+              <p data-en="Shenzhen, China">中国 · 深圳</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-11-18" data-en="Nov 18">11月18日</time>–<time datetime="2026-11-19" data-en="19">19日</time></div>
+            <div>
+              <a href="https://asia.breakbulk.com/articles/registration-opens-for-breakbulk-asia-2026" data-en="Breakbulk Asia 2026">亚洲件杂货运输展（Breakbulk Asia）</a>
+              <p data-en="Singapore">新加坡</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-11-16" data-en="Nov 16">11月16日</time>–<time datetime="2026-11-17" data-en="17">17日</time></div>
+            <div>
+              <a href="https://almac.hktdc.com/conference/almac/tc/press-release" data-en="Asian Logistics, Maritime and Aviation Conference (ALMAC)">亚洲物流航运及空运会议（ALMAC）</a>
+              <p data-en="Hong Kong, China">中国 · 香港</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-11-11" data-en="Nov 11">11月11日</time>–<time datetime="2026-11-13" data-en="13">13日</time></div>
+            <div>
+              <a href="https://www.logitrans.istanbul/tr-TR/icerik/ziyaretci/ziyaretinizi-planlama/online-ziyaretci-bileti/5437" data-en="logitrans Istanbul 2026">伊斯坦布尔国际运输物流展（logitrans）</a>
+              <p data-en="Istanbul, Türkiye">土耳其 · 伊斯坦布尔</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-11-04" data-en="Nov 4">11月4日</time>–<time datetime="2026-11-06" data-en="6">6日</time></div>
+            <div>
+              <a href="https://www.wiffa.net/html/wiffac/2026/en/index.html" data-en="The 21st WIFFA Expo">第21届国际货运产业链博览会（WIFFA）</a>
+              <p data-en="Ningbo, China">中国 · 宁波</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-10-22" data-en="Oct 22">10月22日</time>–<time datetime="2026-10-25" data-en="25">25日</time></div>
+            <div>
+              <a href="https://conference.glafamily.com/" data-en="The 15th GLA Global Logistics Conference">第十五届GLA全球物流企业大会</a>
+              <p data-en="Bangkok, Thailand">泰国 · 曼谷</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-10-14" data-en="Oct 14">10月14日</time>–<time datetime="2026-10-16" data-en="16">16日</time></div>
+            <div>
+              <a href="https://translogistica.kz/ru/mail/1662-translogistica26-vis-15-10-2026-napom2-eng" data-en="TransLogistica Kazakhstan 2026">哈萨克斯坦国际运输物流展</a>
+              <p data-en="Astana, Kazakhstan">哈萨克斯坦 · 阿斯塔纳</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-10-06" data-en="Oct 6">10月6日</time>–<time datetime="2026-10-09" data-en="9">9日</time></div>
+            <div>
+              <a href="https://fiata.org/n/2026-fiata-world-congress/" data-en="FIATA World Congress 2026">FIATA 世界大会</a>
+              <p data-en="Milan, Italy">意大利 · 米兰</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-08-19" data-en="Aug 19">8月19日</time></div>
+            <div>
+              <a href="https://www.youtube.com/watch?v=Iow69Acyt-c" data-en="GLA Pakistan Logistics Networking Night">GLA巴基斯坦物流交流之夜</a>
+              <p data-en="Karachi, Pakistan">巴基斯坦 · 卡拉奇</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-07-30" data-en="Jul 30">7月30日</time>–<time datetime="2026-08-01" data-en="Aug 1">8月1日</time></div>
+            <div>
+              <a href="https://vilog.vn/en/schedule/" data-en="Vietnam International Logistics Exhibition (VILOG 2026)">越南国际物流展（VILOG）</a>
+              <p data-en="Ho Chi Minh City, Vietnam">越南 · 胡志明市</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-05-08" data-en="May 8">5月8日</time>–<time datetime="2026-05-11" data-en="11">11日</time></div>
+            <div>
+              <a href="https://c3.glafamily.com/en/gallery" data-en="The 14th GLA Global Logistics Conference &amp; 10th Anniversary Celebration">第十四届GLA全球物流企业大会暨十周年庆典</a>
+              <p data-en="Shenzhen, China">中国 · 深圳</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2026-04-14" data-en="Apr 14">4月14日</time>–<time datetime="2026-04-16" data-en="16">16日</time></div>
+            <div>
+              <a href="https://glafamilyevent.com/en/conference-news/28" data-en="Intermodal South America 2026">南美国际物流展（Intermodal South America）</a>
+              <p data-en="São Paulo, Brazil">巴西 · 圣保罗</p>
+            </div>
+          </li>
+          </ul>
+        </section>
+        <section aria-labelledby="event-archive-2025">
+          <h3 id="event-archive-2025">2025</h3>
+          <ul class="event-archive-list">
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-12-10" data-en="Dec 10">12月10日</time>–<time datetime="2025-12-12" data-en="12">12日</time></div>
+            <div>
+              <a href="https://www.glafamily.com/en/news/2985/gla-global-co-exhibition-group-ready-to-showcase-at-iics-2025" data-en="India International Cargo Show (IICS 2025)">印度国际货运与物流展览会（IICS）</a>
+              <p data-en="Mumbai, India">印度 · 孟买</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-11-07" data-en="Nov 7">11月7日</time>–<time datetime="2025-11-10" data-en="10">10日</time></div>
+            <div>
+              <a href="https://www.glafamily.com/en/news/2988/full-recap-13th-gla-global-logistics-conference-in-bangkok" data-en="The 13th GLA Global Logistics Conference">第十三届GLA全球物流企业大会</a>
+              <p data-en="Bangkok, Thailand">泰国 · 曼谷</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-10-06" data-en="Oct 6">10月6日</time>–<time datetime="2025-10-10" data-en="10">10日</time></div>
+            <div>
+              <a href="https://www.glafamily.com/en/news/2932/gla-global-co-exhibition-group-showcases-at-fiata-2025" data-en="FIATA World Congress 2025">FIATA 世界大会</a>
+              <p data-en="Hanoi, Vietnam">越南 · 河内</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-09-24" data-en="Sep 24">9月24日</time>–<time datetime="2025-09-26" data-en="26">26日</time></div>
+            <div>
+              <a href="https://c3.glafamily.com/en/exhibition/4" data-en="The 19th China (Shenzhen) International Logistics and Supply Chain Fair">第19届中国（深圳）国际物流与供应链博览会</a>
+              <p data-en="Shenzhen, China">中国 · 深圳</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-08-07" data-en="Aug 7">8月7日</time>–<time datetime="2025-08-08" data-en="8">8日</time></div>
+            <div>
+              <a href="https://www.10100.com/article/14407094" data-en="China (Ningbo) International Logistics and Supply Chain Expo 2025">中国（宁波）国际物流与供应链博览会</a>
+              <p data-en="Ningbo, China">中国 · 宁波</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-07-16" data-en="Jul 16">7月16日</time>–<time datetime="2025-07-20" data-en="20">20日</time></div>
+            <div>
+              <a href="https://www.glafamily.com/en/news/2947/gla-team-engages-at-3rd-china-international-supply-chain-expo" data-en="The 3rd China International Supply Chain Expo (CISCE)">第三届中国国际供应链促进博览会（链博会）</a>
+              <p data-en="Beijing, China">中国 · 北京</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-06-12" data-en="Jun 12">6月12日</time>–<time datetime="2025-06-15" data-en="15">15日</time></div>
+            <div>
+              <a href="https://www.glafamily.com/en/news/2847/gla-dives-into-4th-chinaafrica-economic-and-trade-expo" data-en="The 4th China–Africa Economic and Trade Expo">第四届中国—非洲经贸博览会</a>
+              <p data-en="Changsha, China">中国 · 长沙</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-06-05" data-en="Jun 5">6月5日</time>–<time datetime="2025-06-06" data-en="6">6日</time></div>
+            <div>
+              <a href="https://c3.glafamily.com/en/gallery" data-en="GLA Europe Regional Logistics Forum 2025">GLA欧洲物流区域论坛</a>
+              <p data-en="Munich, Germany">德国 · 慕尼黑</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-06-02" data-en="Jun 2">6月2日</time>–<time datetime="2025-06-05" data-en="5">5日</time></div>
+            <div>
+              <a href="https://messe-muenchen.de/en/events/transport-logistic/" data-en="transport logistic 2025">慕尼黑国际物流博览会</a>
+              <p data-en="Munich, Germany">德国 · 慕尼黑</p>
+            </div>
+          </li>
+          <li class="event-archive-item">
+            <div class="event-archive-date"><time datetime="2025-05-15" data-en="May 15">5月15日</time>–<time datetime="2025-05-18" data-en="18">18日</time></div>
+            <div>
+              <a href="https://www.glafamily.com/en/news/2808/gla-cocktail-reception-marks-an-elegant-start-to-the-12th-gla-global-logistics-conference" data-en="The 12th GLA Global Logistics Conference">第十二届GLA全球物流企业大会</a>
+              <p data-en="Dubai, UAE">阿联酋 · 迪拜</p>
+            </div>
+          </li>
+          </ul>
+        </section>
+      </div>
+    </details>
   </main>
 </body>
 </html>
