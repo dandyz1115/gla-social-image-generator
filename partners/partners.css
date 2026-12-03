@@ -1,0 +1,45 @@
+.partner-library { padding-bottom: 48px; }
+.partner-section + .partner-section { margin-top: 28px; }
+.partner-section h2 { color: var(--blue); font-size: 20px; }
+.partner-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.partner-section-head a,
+.partner-record a { color: var(--blue); font-size: 13px; }
+.partner-grid, .partner-records {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.partner-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.partner-records { grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); }
+.partner-card, .partner-record {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.partner-card { display: grid; grid-template-rows: 66px auto; gap: 10px; text-align: center; }
+.partner-card img {
+  display: block;
+  width: 100%;
+  height: 66px;
+  object-fit: contain;
+}
+.partner-card h3, .partner-record h3 { margin: 0; font-size: 14px; line-height: 1.4; }
+.partner-record p { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.partner-record a { display: inline-block; margin-top: 8px; }
+@media (max-width: 1000px) {
+  .partner-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

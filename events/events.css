@@ -180,7 +180,7 @@
   border-radius: 8px;
   background: white;
 }
-.event-archive summary {
+.event-archive > summary {
   padding: 14px 16px;
   color: var(--blue);
   cursor: pointer;
@@ -198,15 +198,39 @@
 .event-archive-years {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 28px;
-  padding: 16px;
+  align-items: start;
+  gap: 10px 14px;
+  padding: 0 16px 16px;
+}
+.event-archive-note {
+  color: var(--muted);
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.event-archive-year {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.event-archive-year > summary {
+  padding: 10px 12px;
+  color: var(--blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+.event-archive-year > summary span {
+  margin-inline-start: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.event-archive-year .event-archive-list,
+.event-archive-gap {
+  padding-inline: 12px;
   border-top: 1px solid var(--line);
 }
-.event-archive h3 {
-  margin: 0 0 6px;
-  color: var(--blue);
-  font-size: 19px;
-}
+.event-archive-gap { padding-block: 9px; color: var(--muted); font-size: 13px; }
+.event-archive-gap a { color: var(--blue); }
 .event-archive-list { margin: 0; padding: 0; list-style: none; }
 .event-archive-item {
   display: grid;
