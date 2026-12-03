@@ -128,12 +128,33 @@
 .event-card h2 { color: var(--blue); font-size: 18px; }
 .event-card p { color: var(--muted); }
 .event-card .event-card-location { color: var(--blue); font-weight: 700; }
-.event-card a {
-  align-self: flex-start;
+.event-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
   margin-top: auto;
-  padding-top: 4px;
-  color: var(--blue);
+  padding-top: 8px;
 }
+.event-card-footer a { color: var(--blue); }
+.event-card-status {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #eaf3fb;
+  color: #004e93;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.event-card-status[data-state="upcoming"] {
+  background: #fff2d9;
+  color: #714500;
+}
+.event-card-status[data-state="ended"] {
+  background: #edf1f5;
+  color: var(--muted);
+}
+.event-card-status .event-countdown-days { font-size: 17px; }
 @media (max-width: 900px) {
   .event-countdown-inner { width: calc(100% - 36px); }
 }

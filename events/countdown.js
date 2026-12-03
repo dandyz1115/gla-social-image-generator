@@ -20,6 +20,7 @@ async function initializeEventCountdown() {
       id: card.id,
       name: card.dataset.event,
       nameEn: card.dataset.eventEn,
+      status: schedule === document ? card.querySelector(".event-card-status") : null,
       start: getDay(start.dateTime),
       end: getDay(end.dateTime),
       calendar: new Intl.DateTimeFormat("en", {
@@ -31,6 +32,24 @@ async function initializeEventCountdown() {
     };
   });
   if (!events.length) return;
+
+  function updateEventStatus(status, days, english) {
+    if (days === null) {
+      status.dataset.state = "ended";
+      status.textContent = english ? "Ended" : "已结束";
+    } else if (days > 0) {
+      status.dataset.state = "upcoming";
+      const number = document.createElement("span");
+      number.className = "event-countdown-days";
+      number.textContent = days;
+      const unit = english ? (days === 1 ? "day" : "days") : "天";
+      status.replaceChildren(english ? "Opens in " : "距开幕 ", number, " " + unit);
+    } else {
+      status.dataset.state = "active";
+      status.textContent = english ? "In progress" : "进行中";
+    }
+    status.hidden = false;
+  }
 
   let previousState;
   function renderCountdown() {
@@ -72,6 +91,7 @@ async function initializeEventCountdown() {
 
     const items = events.flatMap((event, index) => {
       const days = daysUntil[index];
+      if (event.status) updateEventStatus(event.status, days, english);
       if (days === null || days > 14) return [];
 
       const link = document.createElement("a");
@@ -93,15 +113,7 @@ async function initializeEventCountdown() {
 
       const status = document.createElement("strong");
       status.className = "event-countdown-status";
-      if (days > 0) {
-        const number = document.createElement("span");
-        number.className = "event-countdown-days";
-        number.textContent = days;
-        const unit = english ? (days === 1 ? "day" : "days") : "天";
-        status.append(english ? "Opens in " : "距开幕 ", number, " " + unit);
-      } else {
-        status.textContent = english ? "In progress" : "进行中";
-      }
+      updateEventStatus(status, days, english);
       link.append(description, status);
       const item = document.createElement("li");
       item.append(link);
