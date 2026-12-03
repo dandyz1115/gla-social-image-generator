@@ -12,7 +12,10 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const regionSelect = document.querySelector("#market-region");
 const markets = document.querySelector("#markets");
 const stackedLayout = window.matchMedia("(max-width: 960px)");
-const globeView = { latitude: 23, longitude: 52 };
+const viewLatitude = 23;
+const globeView = { latitude: viewLatitude, longitude: 0 };
+const dayMs = 86_400_000;
+const viewRecenterMs = 1_800_000;
 const cameraDistance = 4.7;
 const globeRadius = 1.18;
 
@@ -31,7 +34,6 @@ function globePosition(latitude, longitude, radius = 1) {
 function sunDirection(now) {
   const year = now.getUTCFullYear();
   const yearStart = Date.UTC(year, 0, 1);
-  const dayMs = 86_400_000;
   const daysInYear = (Date.UTC(year + 1, 0, 1) - yearStart) / dayMs;
   const angle = 2 * Math.PI * ((now.getTime() - yearStart) / dayMs - 0.5) / daysInYear;
   const timeCorrection = 229.18 * (0.000075 + 0.001868 * Math.cos(angle) - 0.032077 * Math.sin(angle)
@@ -128,24 +130,37 @@ async function initializeGlobe() {
   let height = 0;
   let renderQueued = false;
   let inView = false;
-  let lastFrame;
   let spinning;
-  const updateSun = () => {
-    material.uniforms.sun.value.copy(sunDirection(new Date()));
-    requestRender();
-  };
+  let viewAnchor;
+  let litMinute;
   const viewDirection = new Vector3();
   const projected = new Vector3();
 
-  function render(frameTime) {
-    renderQueued = false;
-    if (!width || !height) return;
-    if (spinning && inView) {
-      const elapsed = lastFrame === undefined ? 0 : Math.min(frameTime - lastFrame, 50);
-      globeView.longitude = (globeView.longitude - elapsed * 0.003) % 360;
-      lastFrame = frameTime;
+  function syncGlobe(now = new Date()) {
+    const minute = Math.floor(now.getTime() / 60_000);
+    if (litMinute !== minute) {
+      material.uniforms.sun.value.copy(sunDirection(now));
+      litMinute = minute;
       requestRender();
     }
+    if (!spinning) return;
+
+    const offset = now.getTimezoneOffset();
+    const timestamp = now.getTime();
+    // Recenter periodically so the default viewpoint stays in the device's time zone.
+    if (!viewAnchor || viewAnchor.offset !== offset ||
+        timestamp < viewAnchor.timestamp || timestamp - viewAnchor.timestamp >= viewRecenterMs) {
+      viewAnchor = { offset, timestamp };
+    }
+    const rotation = 360 * (timestamp - viewAnchor.timestamp) / dayMs;
+    globeView.latitude = viewLatitude;
+    globeView.longitude = -offset / 4 - rotation;
+    requestRender();
+  }
+
+  function render() {
+    renderQueued = false;
+    if (!width || !height) return;
 
     viewDirection.copy(globePosition(globeView.latitude, globeView.longitude));
     camera.position.copy(viewDirection).multiplyScalar(cameraDistance);
@@ -171,9 +186,9 @@ async function initializeGlobe() {
 
   function setSpinning(enabled) {
     spinning = enabled;
-    lastFrame = undefined;
+    viewAnchor = undefined;
     spinButton.textContent = enabled ? "暂停自转" : "继续自转";
-    requestRender();
+    if (enabled) syncGlobe();
   }
 
   function resize() {
@@ -231,6 +246,7 @@ async function initializeGlobe() {
   spinButton.addEventListener("click", () => setSpinning(!spinning));
   markerLayer.addEventListener("focusin", () => setSpinning(false));
   reducedMotion.addEventListener("change", event => setSpinning(!event.matches));
+  globeView.longitude = -new Date().getTimezoneOffset() / 4;
   setSpinning(!reducedMotion.matches);
   selectPin(regionSelect.value);
   canvas.hidden = false;
@@ -240,14 +256,14 @@ async function initializeGlobe() {
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    lastFrame = undefined;
-    if (inView) updateSun();
+    if (inView) syncGlobe();
   }).observe(stage);
   document.addEventListener("visibilitychange", () => {
-    lastFrame = undefined;
-    if (!document.hidden) updateSun();
+    if (!document.hidden) syncGlobe();
   });
-  window.setInterval(updateSun, 60_000);
+  window.setInterval(() => {
+    if (inView && !document.hidden) syncGlobe();
+  }, 1_000);
   resize();
 }
 

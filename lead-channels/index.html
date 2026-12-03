@@ -8,10 +8,10 @@
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../events/events.css?v=8">
-  <link rel="stylesheet" href="./leads.css?v=2">
+  <link rel="stylesheet" href="./leads.css?v=3">
   <script src="../events/countdown.js?v=6" defer></script>
-  <script src="./leads.js?v=2" defer></script>
-  <script src="./globe.js?v=2" type="module"></script>
+  <script src="./leads.js?v=3" defer></script>
+  <script src="./globe.js?v=3" type="module"></script>
 </head>
 <body>
   <header class="masthead">
@@ -85,13 +85,18 @@
       </aside>
       <div class="globe-panel">
         <div class="globe-stage" id="globe-stage">
-          <img class="globe-fallback" src="./assets/globe-preview.webp" alt="全球物流获客区域示意图">
+          <img class="globe-fallback" src="./assets/globe-preview.webp" data-night-src="./assets/globe-preview-night.webp" alt="全球物流获客区域示意图">
           <canvas id="lead-globe" aria-label="交互式3D地球，使用方向键旋转" aria-describedby="globe-instructions" hidden></canvas>
           <div class="globe-markers" id="globe-markers"></div>
         </div>
-        <div class="globe-controls" hidden>
-          <p id="globe-instructions">拖动地球，点击地区查看卡片</p>
-          <button class="globe-spin" id="globe-spin" type="button" aria-controls="lead-globe">暂停自转</button>
+        <div class="globe-footer">
+          <p class="globe-clock" id="lead-local-clock" hidden>
+            <span id="lead-local-zone"></span><time></time>
+          </p>
+          <div class="globe-controls" hidden>
+            <p id="globe-instructions">拖动地球，点击地区查看卡片</p>
+            <button class="globe-spin" id="globe-spin" type="button" aria-controls="lead-globe">暂停自转</button>
+          </div>
         </div>
         <div class="globe-credit">卫星影像 <a href="https://svs.gsfc.nasa.gov/2915/" target="_blank" rel="noopener">NASA Blue Marble</a> · <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank" rel="noopener">Black Marble</a></div>
       </div>
@@ -103,7 +108,7 @@
         <p class="market-prompt" id="market-prompt" hidden>点击地球上的地区，或使用搜索筛选查看获客渠道。</p>
         <p class="market-results" id="market-results" role="status" hidden></p>
         <div class="market-grid">
-          <article class="market-card" id="east-asia" data-market="east-asia" data-label="东亚" data-lat="34" data-lon="116">
+          <article class="market-card" id="east-asia" data-market="east-asia" data-label="东亚" data-lat="34" data-lon="116" data-clock-city="深圳" data-clock-zone="Asia/Shanghai">
             <header class="market-card-head">
               <h3>东亚</h3>
               <p>中国内地、香港、日本、韩国</p>
@@ -143,7 +148,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="southeast-asia" data-market="southeast-asia" data-label="东南亚" data-lat="8" data-lon="105">
+          <article class="market-card" id="southeast-asia" data-market="southeast-asia" data-label="东南亚" data-lat="8" data-lon="105" data-clock-city="新加坡" data-clock-zone="Asia/Singapore">
             <header class="market-card-head">
               <h3>东南亚</h3>
               <p>越南、泰国、新加坡、马来西亚、印度尼西亚</p>
@@ -183,7 +188,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="south-asia" data-market="south-asia" data-label="南亚" data-lat="21" data-lon="77">
+          <article class="market-card" id="south-asia" data-market="south-asia" data-label="南亚" data-lat="21" data-lon="77" data-clock-city="孟买" data-clock-zone="Asia/Kolkata">
             <header class="market-card-head">
               <h3>南亚</h3>
               <p>印度、巴基斯坦、孟加拉国</p>
@@ -218,7 +223,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="middle-east" data-market="middle-east" data-label="中东" data-lat="24" data-lon="49">
+          <article class="market-card" id="middle-east" data-market="middle-east" data-label="中东" data-lat="24" data-lon="49" data-clock-city="迪拜" data-clock-zone="Asia/Dubai">
             <header class="market-card-head">
               <h3>中东</h3>
               <p>阿联酋、沙特、阿曼</p>
@@ -253,7 +258,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="central-asia" data-market="central-asia" data-label="中亚及高加索" data-lat="44" data-lon="67">
+          <article class="market-card" id="central-asia" data-market="central-asia" data-label="中亚及高加索" data-lat="44" data-lon="67" data-clock-city="塔什干" data-clock-zone="Asia/Tashkent">
             <header class="market-card-head">
               <h3>中亚及高加索</h3>
               <p>哈萨克斯坦、乌兹别克斯坦、格鲁吉亚</p>
@@ -288,7 +293,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="europe" data-market="europe" data-label="欧洲" data-lat="51" data-lon="14">
+          <article class="market-card" id="europe" data-market="europe" data-label="欧洲" data-lat="51" data-lon="14" data-clock-city="法兰克福" data-clock-zone="Europe/Berlin">
             <header class="market-card-head">
               <h3>欧洲</h3>
               <p>德国、荷兰、英国、波兰</p>
@@ -328,7 +333,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="north-america" data-market="north-america" data-label="北美" data-lat="35" data-lon="-101">
+          <article class="market-card" id="north-america" data-market="north-america" data-label="北美" data-lat="35" data-lon="-101" data-clock-city="洛杉矶" data-clock-zone="America/Los_Angeles">
             <header class="market-card-head">
               <h3>北美</h3>
               <p>美国、加拿大</p>
@@ -363,7 +368,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="latin-america" data-market="latin-america" data-label="拉丁美洲" data-lat="-16" data-lon="-61">
+          <article class="market-card" id="latin-america" data-market="latin-america" data-label="拉丁美洲" data-lat="-16" data-lon="-61" data-clock-city="圣保罗" data-clock-zone="America/Sao_Paulo">
             <header class="market-card-head">
               <h3>拉丁美洲</h3>
               <p>巴西、墨西哥、智利、哥伦比亚</p>
@@ -403,7 +408,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="africa" data-market="africa" data-label="非洲" data-lat="1" data-lon="24">
+          <article class="market-card" id="africa" data-market="africa" data-label="非洲" data-lat="1" data-lon="24" data-clock-city="内罗毕" data-clock-zone="Africa/Nairobi">
             <header class="market-card-head">
               <h3>非洲</h3>
               <p>肯尼亚、南非、摩洛哥、尼日利亚</p>
@@ -438,7 +443,7 @@
               </li>
             </ul>
           </article>
-          <article class="market-card" id="oceania" data-market="oceania" data-label="大洋洲" data-lat="-24" data-lon="142">
+          <article class="market-card" id="oceania" data-market="oceania" data-label="大洋洲" data-lat="-24" data-lon="142" data-clock-city="悉尼" data-clock-zone="Australia/Sydney">
             <header class="market-card-head">
               <h3>大洋洲</h3>
               <p>澳大利亚、新西兰</p>
