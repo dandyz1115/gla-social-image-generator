@@ -8,8 +8,8 @@
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=business">
   <script defer src="./app.js?v=conference-15"></script>
-  <link rel="stylesheet" href="./events/events.css?v=6">
-  <script src="./events/countdown.js?v=5" defer></script>
+  <link rel="stylesheet" href="./events/events.css?v=8">
+  <script src="./events/countdown.js?v=6" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -23,6 +23,7 @@
         <a href="./business-pdfs/">业务 PDF 资料</a>
         <a href="./events/">GLA活动日程</a>
         <a href="./partners/">GLA合作伙伴</a>
+        <a href="./lead-channels/">全球获客渠道</a>
       </nav>
     </div>
   </header>
@@ -32,8 +33,11 @@
         <h2>近期活动</h2>
         <time class="event-countdown-clock" hidden></time>
       </div>
-      <ul class="event-countdown-list"></ul>
-      <a class="event-countdown-link" href="./events/">查看完整日程 →</a>
+      <div class="event-countdown-actions">
+        <button class="quiet event-countdown-toggle" type="button" aria-controls="event-countdown-list" aria-expanded="true">收起</button>
+        <a class="event-countdown-link" href="./events/">查看完整日程 →</a>
+      </div>
+      <ul id="event-countdown-list" class="event-countdown-list"></ul>
     </div>
   </aside>
   <main>

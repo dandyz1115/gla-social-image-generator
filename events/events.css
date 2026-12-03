@@ -37,6 +37,15 @@
   padding: 0;
   margin: 0;
 }
+.event-countdown-list[hidden] { display: none; }
+.event-countdown-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 10px;
+}
+.event-countdown-toggle { padding: 3px 8px; border-color: #b9d0e4; color: var(--blue); }
 .event-countdown-list a {
   display: flex;
   justify-content: space-between;

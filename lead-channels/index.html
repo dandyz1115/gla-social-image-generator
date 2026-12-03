@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="按全球区域查看GLA目标客群、航线切入点和官方获客渠道。">
+  <title>全球获客渠道 · GLA业务工具</title>
+  <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../events/events.css?v=8">
+  <link rel="stylesheet" href="./leads.css?v=1">
+  <script src="../events/countdown.js?v=6" defer></script>
+  <script src="./leads.js?v=1" defer></script>
+  <script src="./globe.js?v=1" type="module"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <img src="../assets/gla-blue.svg" width="104" height="37" alt="GLA Global Logistics Alliance">
+      <nav class="tool-nav" aria-label="业务工具">
+        <a href="../">社媒图生成</a>
+        <a href="../email.html">邮件素材</a>
+        <a href="../booths/">展位效果图</a>
+        <a href="../sponsors/">赞助产品效果图</a>
+        <a href="../business-pdfs/">业务 PDF 资料</a>
+        <a href="../events/">GLA活动日程</a>
+        <a href="../partners/">GLA合作伙伴</a>
+        <a href="./" aria-current="page">全球获客渠道</a>
+      </nav>
+    </div>
+  </header>
+  <aside class="event-countdown" aria-label="近期活动倒计时" hidden>
+    <div class="event-countdown-inner">
+      <div class="event-countdown-heading">
+        <h2>近期活动</h2>
+        <time class="event-countdown-clock" hidden></time>
+      </div>
+      <div class="event-countdown-actions">
+        <button class="quiet event-countdown-toggle" type="button" aria-controls="event-countdown-list" aria-expanded="true">收起</button>
+        <a class="event-countdown-link" href="../events/">查看完整日程 →</a>
+      </div>
+      <ul id="event-countdown-list" class="event-countdown-list"></ul>
+    </div>
+  </aside>
+  <main class="leads-library">
+    <header class="leads-hero">
+      <div class="leads-hero-copy">
+        <h1>全球获客渠道</h1>
+        <p>从目标地区找到合适的货代、联展企业和赞助客户，再用公开名录和展商名单建立企业线索。</p>
+        <a class="leads-hero-link" href="#markets">查看区域市场与渠道 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="globe-panel">
+        <div class="globe-stage" id="globe-stage">
+          <img class="globe-fallback" src="./assets/globe-preview.webp" alt="全球物流获客区域示意图">
+          <canvas id="lead-globe" aria-label="交互式3D地球，使用方向键旋转" aria-describedby="globe-instructions" hidden></canvas>
+          <div class="globe-markers" id="globe-markers"></div>
+        </div>
+        <p id="globe-instructions" hidden>拖动旋转地球，点击地区查看获客渠道</p>
+        <a class="globe-credit" href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/" target="_blank" rel="noopener">地图数据 · Natural Earth</a>
+      </div>
+    </header>
+    <section class="lead-start" aria-labelledby="lead-start-heading">
+      <div>
+        <h2 id="lead-start-heading">先从这四个入口找名单</h2>
+        <p>新企业先核对公开名录。已有GLA关系的企业，优先沿用现有客户经理或转介绍路径。</p>
+      </div>
+      <ul class="lead-start-links">
+        <li><a href="https://glafamily.com/en/member-directory?type=company" target="_blank" rel="noopener">GLA会员查询 ↗</a></li>
+        <li><a href="https://fiata.org/directory/" target="_blank" rel="noopener">FIATA全球货代名录 ↗</a></li>
+        <li><a href="../partners/">GLA公开合作伙伴 →</a></li>
+        <li><a href="../events/">GLA活动日程 →</a></li>
+      </ul>
+    </section>
+    <section class="leads-markets" id="markets" aria-labelledby="markets-title">
+      <div class="market-section-heading">
+        <div>
+          <h2 id="markets-title">区域市场与获客渠道</h2>
+          <p>地区和航线是业务试跑建议，可按实际回复和商机调整优先级。</p>
+        </div>
+        <time datetime="2026-12-03">渠道核对于2026年12月3日</time>
+      </div>
+      <div class="leads-filters" hidden>
+        <div class="lead-filter">
+          <label for="market-region">地区</label>
+          <select id="market-region">
+            <option value="">全部地区</option>
+            <option value="east-asia">东亚</option>
+            <option value="southeast-asia">东南亚</option>
+            <option value="south-asia">南亚</option>
+            <option value="middle-east">中东</option>
+            <option value="central-asia">中亚及高加索</option>
+            <option value="europe">欧洲</option>
+            <option value="north-america">北美</option>
+            <option value="latin-america">拉丁美洲</option>
+            <option value="africa">非洲</option>
+            <option value="oceania">大洋洲</option>
+          </select>
+        </div>
+        <div class="lead-filter">
+          <label for="market-goal">业务目标</label>
+          <select id="market-goal">
+            <option value="">全部目标</option>
+            <option value="member">会员招募</option>
+            <option value="exhibit">参会与联展</option>
+            <option value="sponsor">赞助合作</option>
+          </select>
+        </div>
+        <div class="lead-filter">
+          <label for="market-search">搜索</label>
+          <input type="search" id="market-search" placeholder="例如迪拜、重件、CIFFA" autocomplete="off">
+        </div>
+        <button class="quiet" type="button" id="market-clear">清除筛选</button>
+      </div>
+      <p class="market-results" id="market-results" role="status" hidden></p>
+      <div class="market-grid">
+        <article class="market-card" id="east-asia" data-market="east-asia" data-label="东亚" data-lat="34" data-lon="116">
+          <header class="market-card-head">
+            <h3>东亚</h3>
+            <p>中国内地、香港、日本、韩国</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>先从深圳、广州、上海、宁波和香港建名单，再延伸到东京、大阪、首尔、釜山。测试华南—东盟、中日韩—欧洲两类航线；深圳大会适合作为约见节点。</p>
+            <h4>客群分析</h4>
+            <p>找独立国际货代、跨境电商物流、空运订舱和海外仓团队。会员找创始人或海外代理负责人，联展找海外业务经理，赞助找市场负责人。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/cn/" target="_blank" rel="noopener">FIATA中国内地名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>按城市找区域货代并回查企业官网。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/hk/" target="_blank" rel="noopener">FIATA香港名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>从HAFFA及香港货代找有空运或转运业务的公司。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/jp/" target="_blank" rel="noopener">FIATA日本名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>从JIFFA及日本目录查地方货代，核对主要出口业务。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/kr/" target="_blank" rel="noopener">FIATA韩国名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>重点看仁川、釜山对应的空运与海运业务。</p>
+            </li>
+            <li data-goals="exhibit sponsor">
+              <a href="https://20311069.s21i.faiusr.com/61/ABUIABA9GAAgj-imxAYoidCayQc.pdf#page=31" target="_blank" rel="noopener">深圳物博会2026会刊 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会名单</span>
+              <p>按展位和服务筛选货代、仓配、物流技术和设备企业。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="southeast-asia" data-market="southeast-asia" data-label="东南亚" data-lat="8" data-lon="105">
+          <header class="market-card-head">
+            <h3>东南亚</h3>
+            <p>越南、泰国、新加坡、马来西亚、印度尼西亚</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>以胡志明市、河内、曼谷、新加坡、巴生港和雅加达为锚点。优先验证东盟—中国与东盟—北美线路中的拼箱、空运和目的港服务。</p>
+            <h4>客群分析</h4>
+            <p>找有固定出口客户的本地货代、跨境电商履约商和冷链仓配。问是否缺中国起运或海外尾程伙伴；新加坡可单独找项目货和区域总部。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit">
+              <a href="https://vla.com.vn/danh-sach-hoi-vien/" target="_blank" rel="noopener">越南VLA会员列表 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>筛本地货代、卡车、仓储和跨境团队。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://www.tiffathai.org/en/members" target="_blank" rel="noopener">泰国TIFFA会员名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>按企业名称回查国际航线和代理网布局。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://www.sla.org.sg/memberDirectory" target="_blank" rel="noopener">新加坡SLA会员目录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找区域3PL、项目货和转运运营商。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://affa-asean.org/en/about" target="_blank" rel="noopener">东盟AFFA协会入口 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会入口</span>
+              <p>定位马来西亚FMFF及印尼ALFI/ILFA等国家协会。</p>
+            </li>
+            <li data-goals="exhibit sponsor">
+              <a href="https://asia.breakbulk.com/exhibitors" target="_blank" rel="noopener">Breakbulk Asia展商名单 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会名单</span>
+              <p>找项目货、码头、海运和设备企业，核对近期参展记录。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="south-asia" data-market="south-asia" data-label="南亚" data-lat="21" data-lon="77">
+          <header class="market-card-head">
+            <h3>南亚</h3>
+            <p>印度、巴基斯坦、孟加拉国</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>从孟买、新德里、金奈、卡拉奇和吉大港入手，围绕南亚—中国、南亚—海湾验证两端服务缺口。孟买IICS名单可用于展后跟进。</p>
+            <h4>客群分析</h4>
+            <p>重点找独立货代、报关行、集拼庄家与服装出口物流商。优先接触老板、海外代理经理或航线负责人，先问目前缺哪一端的稳定服务。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit sponsor">
+              <a href="https://www.iicsexpo.com/exhibitorlistMumbai2026.aspx" target="_blank" rel="noopener">IICS孟买2026展商名单 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会名单</span>
+              <p>按货代、空运、船代和技术服务筛选，展后按展位记录跟进。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/in/" target="_blank" rel="noopener">FIATA印度名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>从FFFAI及企业名单定位城市和公司。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/pk/" target="_blank" rel="noopener">FIATA巴基斯坦名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>从PIFFA与货代目录定位卡拉奇等城市的公司。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/bd/" target="_blank" rel="noopener">FIATA孟加拉国名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找BAFFA及本地空海运、报关团队。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="middle-east" data-market="middle-east" data-label="中东" data-lat="24" data-lon="49">
+          <header class="market-card-head">
+            <h3>中东</h3>
+            <p>阿联酋、沙特、阿曼</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>用迪拜、杰贝阿里、利雅得、吉达和马斯喀特做市场入口。分别验证海湾转运、工程设备与跨境陆运需求；海湾项目货名单可通过专业展会查证。</p>
+            <h4>客群分析</h4>
+            <p>找项目物流、OOG重件、港口终端和自由区仓配企业。项目货找Project Cargo Director，赞助找市场及区域负责人，聊具体项目或目标客群。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="exhibit sponsor">
+              <a href="https://middleeast.breakbulk.com/exhibitors" target="_blank" rel="noopener">Breakbulk Middle East 2027展商 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会名单</span>
+              <p>按项目服务、设备、港口及海运筛选。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/ae/" target="_blank" rel="noopener">FIATA阿联酋名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>从NAFL与在地企业名录找转运和目的港代理。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/sa/" target="_blank" rel="noopener">FIATA沙特名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>查本地货代、项目物流与海湾陆路网络。</p>
+            </li>
+            <li data-goals="exhibit sponsor">
+              <a href="https://logistex.global/" target="_blank" rel="noopener">LogistEX阿曼官网 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会入口</span>
+              <p>从公开议程和参展机构入手，实测跨境转运与仓配需求。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="central-asia" data-market="central-asia" data-label="中亚及高加索" data-lat="44" data-lon="67">
+          <header class="market-card-head">
+            <h3>中亚及高加索</h3>
+            <p>哈萨克斯坦、乌兹别克斯坦、格鲁吉亚</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>先查阿拉木图、阿斯塔纳、塔什干、第比利斯。重点验证中欧铁路、中亚公铁联运和跨里海线路的口岸代理与境内派送能力。</p>
+            <h4>客群分析</h4>
+            <p>找铁路订舱、跨境公路、关务和工程物流企业。对接老板、铁路产品或海外代理负责人，核实稳定服务口岸、换装节点与当地交付范围。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="exhibit sponsor">
+              <a href="https://translogistica.kz/ru/mail/1616-translogistica26-vis-09-09-2026" target="_blank" rel="noopener">TransLogistica Kazakhstan 2026 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会名单入口</span>
+              <p>使用主办方的参展名单及展位图识别多式联运商。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/kz/" target="_blank" rel="noopener">FIATA哈萨克斯坦名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>筛铁路、口岸代理和重货团队。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/uz/" target="_blank" rel="noopener">FIATA乌兹别克斯坦名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找有塔什干与区域派送资源的物流商。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/ge/" target="_blank" rel="noopener">FIATA格鲁吉亚名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找跨里海走廊和黑海转运相关公司。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="europe" data-market="europe" data-label="欧洲" data-lat="51" data-lon="14">
+          <header class="market-card-head">
+            <h3>欧洲</h3>
+            <p>德国、荷兰、英国、波兰</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>切入汉堡、法兰克福、鹿特丹、伦敦和华沙。用欧洲—中国双向货量、欧盟/英国目的港和项目物流作为需求验证方向。</p>
+            <h4>客群分析</h4>
+            <p>找独立货代、跨境关务、项目货与多式联运商。接触Managing Director、Network Development或Trade Lane Manager，提具体双向航线和覆盖城市。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/de/" target="_blank" rel="noopener">FIATA德国名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>从DSLV与货代企业名单开始，查实际线路。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/nl/" target="_blank" rel="noopener">FIATA荷兰名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>从FENEX与企业名单识别港口和航空枢纽代理。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/gb/" target="_blank" rel="noopener">FIATA英国及BIFA入口 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>筛有英国关务、门到门或欧洲分拨能力的公司。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/pl/" target="_blank" rel="noopener">FIATA波兰名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找中欧铁路、跨境公路和区域仓配企业。</p>
+            </li>
+            <li data-goals="exhibit sponsor">
+              <a href="https://transportlogistic.de/en/trade-fair/visitors/" target="_blank" rel="noopener">慕尼黑transport logistic 2027 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会入口</span>
+              <p>从主办方访客页进入展商目录，筛设备、物流科技及联展对象。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="north-america" data-market="north-america" data-label="北美" data-lat="35" data-lon="-101">
+          <header class="market-card-head">
+            <h3>北美</h3>
+            <p>美国、加拿大</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>以洛杉矶/长滩、纽约/新泽西、休斯敦、多伦多和温哥华为锚点。测试跨太平洋海运、本地派送和项目货合作三条线。</p>
+            <h4>客群分析</h4>
+            <p>找独立国际货代、NVOCC、报关行、港口拖车和大型项目货团队。问是否缺亚洲指定货代理或北美境内履约伙伴，核对企业公开资质。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit">
+              <a href="https://www.ncbfaa.org/search-our-membership" target="_blank" rel="noopener">美国NCBFAA会员查询 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>按城市找报关与货代企业，再回查公司服务。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://www2.fmc.gov/oti/" target="_blank" rel="noopener">美国FMC海运中介名单 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">资质核验</span>
+              <p>筛美国海运代理并核验名录信息，企业联系方式回官网查。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://www.ciffa.com/member-directory/" target="_blank" rel="noopener">加拿大CIFFA会员目录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>定位加拿大主要口岸、都市圈和专业服务。</p>
+            </li>
+            <li data-goals="exhibit sponsor">
+              <a href="https://americas.breakbulk.com/exhibitors" target="_blank" rel="noopener">Breakbulk Americas展商名单 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会名单</span>
+              <p>找工程物流、重件设备、港口与承运企业。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="latin-america" data-market="latin-america" data-label="拉丁美洲" data-lat="-16" data-lon="-61">
+          <header class="market-card-head">
+            <h3>拉丁美洲</h3>
+            <p>巴西、墨西哥、智利、哥伦比亚</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>用圣保罗/桑托斯、墨西哥城/曼萨尼约和圣地亚哥作起点。验证中国—拉美的进口清关、拼箱、区域分拨和港到门业务。</p>
+            <h4>客群分析</h4>
+            <p>找葡语和西语市场的进口货代、跨境卡车及清关仓配商。优先选官网公开亚洲代理或每周拼箱服务的公司；按国家分别写开场。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit sponsor">
+              <a href="https://www.intermodal.com.br/lista-de-expositores/" target="_blank" rel="noopener">巴西Intermodal展商名单 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">展会名单</span>
+              <p>用葡语筛 freight forwarder、agente de cargas、tecnologia 等类别。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/br/" target="_blank" rel="noopener">FIATA巴西名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找圣保罗与桑托斯港区独立货代。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/mx/" target="_blank" rel="noopener">FIATA墨西哥与AMACARGA <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>筛中墨海运、墨美跨境卡车和报关。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/cl/" target="_blank" rel="noopener">FIATA智利名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>补充太平洋沿岸与圣地亚哥地区的代理。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/co/" target="_blank" rel="noopener">FIATA哥伦比亚名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>定位北安第斯地区货代与清关服务。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="africa" data-market="africa" data-label="非洲" data-lat="1" data-lon="24">
+          <header class="market-card-head">
+            <h3>非洲</h3>
+            <p>肯尼亚、南非、摩洛哥、尼日利亚</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>从内罗毕/蒙巴萨、约翰内斯堡/德班、卡萨布兰卡和拉各斯入手。分别验证东非走廊、南非区域配送、北非欧洲衔接和西非进口清关。</p>
+            <h4>客群分析</h4>
+            <p>找拥有自营操作团队的本地货代、关务、区域公路及货站企业。优先问清关和内陆配送范围，核实当地覆盖再讨论中国端配对。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/ke/" target="_blank" rel="noopener">FIATA肯尼亚名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>查本地货代与东非跨境交付能力。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://fiata.org/directory/za/" target="_blank" rel="noopener">FIATA南非与SAAFF <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>先从协会和德班/约堡企业着手，筛目的港与区域分拨服务。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/ma/" target="_blank" rel="noopener">FIATA摩洛哥与AFFM <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找卡萨布兰卡港和欧洲—北非运输团队。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/ng/" target="_blank" rel="noopener">FIATA尼日利亚名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会入口</span>
+              <p>先找当地协会入口，再核验公司在拉各斯等地的操作范围。</p>
+            </li>
+          </ul>
+        </article>
+        <article class="market-card" id="oceania" data-market="oceania" data-label="大洋洲" data-lat="-24" data-lon="142">
+          <header class="market-card-head">
+            <h3>大洋洲</h3>
+            <p>澳大利亚、新西兰</p>
+          </header>
+          <div class="market-insights">
+            <h4>区域市场</h4>
+            <p>从悉尼、墨尔本、布里斯班及奥克兰入手，测试澳新—亚洲的进口清关、冷链出口和港到仓配送需求。</p>
+            <h4>客群分析</h4>
+            <p>找独立货代、清关/生物安全服务、冷链仓储与国内运输商。先和负责人确认常做航线、特殊货类与处理节点，再邀约深圳大会。</p>
+          </div>
+          <h4 class="market-channel-heading">获客渠道</h4>
+          <ul class="market-sources">
+            <li data-goals="member exhibit">
+              <a href="https://www.ifcbaa.com/IFCBAA/IFCBAA/About/Member_Directory.aspx" target="_blank" rel="noopener">澳大利亚IFCBAA会员目录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>按港城找报关行和国际货代。</p>
+            </li>
+            <li data-goals="member exhibit">
+              <a href="https://www.cbaff.org.nz/business-directory" target="_blank" rel="noopener">新西兰CBAFF企业目录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>找国际货代、海关经纪和特色货类团队。</p>
+            </li>
+            <li data-goals="member">
+              <a href="https://fiata.org/directory/au/" target="_blank" rel="noopener">FIATA澳大利亚名录 <span aria-hidden="true">↗</span></a>
+              <span class="channel-kind">协会名录</span>
+              <p>补查跨境货代与澳洲行业协会。</p>
+            </li>
+          </ul>
+        </article>
+      </div>
+      <p class="market-empty" id="market-empty" hidden>暂无匹配渠道，可清除筛选或换一个关键词。</p>
+    </section>
+    <section class="lead-workflow" aria-labelledby="lead-workflow-title">
+      <h2 id="lead-workflow-title">从渠道到首次触达</h2>
+      <div class="lead-workflow-grid">
+        <div><h3>筛出目标公司</h3><p>先选两个地区试跑。按官网核实主营服务、城市和航线，记录来源与核对日期，再对照GLA会员名录及现有客户记录去重。</p></div>
+        <div><h3>匹配决策人和入口</h3><p>会员招募找创始人或海外代理负责人，参会联展找业务拓展负责人，赞助找市场或品牌负责人。优先走现有介绍、企业邮箱或公开商务入口。</p></div>
+        <div><h3>用一条具体需求开场</h3><p>提对方已公开的线路或服务，再问想补哪座城市的代理、希望见哪类买家，或想让哪类客户看到品牌。按地区记录回复、约会和有效商机。</p></div>
+      </div>
+    </section>
+    <footer class="lead-references">
+      <h2>市场参考</h2>
+      <p>
+        <a href="https://glafamily.com/en/networks" target="_blank" rel="noopener">GLA业务网络</a> ·
+        <a href="https://unctad.org/publication/review-maritime-transport-2026" target="_blank" rel="noopener">UNCTAD海运回顾</a> ·
+        <a href="https://lpi.worldbank.org/en/about/methodology" target="_blank" rel="noopener">世界银行物流指标</a> ·
+        <a href="https://www.wto.org/english/res_e/publications_e/global-trade-outlook-and-statistics_e.htm" target="_blank" rel="noopener">WTO全球贸易展望</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

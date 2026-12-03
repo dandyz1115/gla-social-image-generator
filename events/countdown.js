@@ -2,6 +2,44 @@ async function initializeEventCountdown() {
   const banner = document.querySelector(".event-countdown");
   const list = banner.querySelector(".event-countdown-list");
   const scheduleLink = banner.querySelector(".event-countdown-link");
+  const toggle = banner.querySelector(".event-countdown-toggle");
+  const preferenceKey = "gla-event-countdown-collapsed";
+  let collapsed = false;
+
+  function updateVisibility() {
+    if (!toggle) return;
+    const english = document.documentElement.lang === "en";
+    toggle.textContent = collapsed ? (english ? "Expand" : "展开") : (english ? "Collapse" : "收起");
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    list.hidden = collapsed;
+  }
+
+  function restoreVisibility() {
+    try {
+      collapsed = localStorage.getItem(preferenceKey) === "true";
+    } catch {
+      // Storage can be disabled without affecting the current page's control.
+    }
+    updateVisibility();
+  }
+
+  if (toggle) {
+    restoreVisibility();
+    toggle.addEventListener("click", () => {
+      collapsed = !collapsed;
+      try {
+        localStorage.setItem(preferenceKey, String(collapsed));
+      } catch {
+        // Keep the in-page value if browser storage is unavailable.
+      }
+      updateVisibility();
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === preferenceKey || event.key === null) restoreVisibility();
+    });
+    window.addEventListener("pageshow", restoreVisibility);
+  }
+
   const scheduleUrl = new URL(scheduleLink.href);
   const languagePicker = document.querySelector(".event-language");
   const clock = banner.querySelector(".event-countdown-clock");
@@ -173,6 +211,7 @@ async function initializeEventCountdown() {
       }
       renderCountdown();
       renderClock();
+      updateVisibility();
     }
 
     for (const button of buttons) {
