@@ -5,44 +5,77 @@
 .event-countdown-inner {
   width: min(1360px, calc(100% - 80px));
   margin-inline: auto;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 8px 16px;
-  padding: 10px 0;
+  padding: 10px 0 12px;
 }
 .event-countdown h2 {
   color: var(--blue);
   font-size: 15px;
 }
 .event-countdown-list {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  grid-area: 2 / 1 / auto / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 8px;
   color: var(--muted);
   list-style: none;
   padding: 0;
   margin: 0;
 }
 .event-countdown-list a {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  background: white;
-  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  height: 100%;
+  min-height: 78px;
+  padding: 10px clamp(12px, 1.45vw, 22px);
+  border: 1px solid #a77834;
+  border-radius: 8px;
+  background:
+    linear-gradient(#08284abc, #08284ad6),
+    #0b2948 url("./images/countdown-port.webp") center / cover;
+  color: white;
   text-decoration: none;
-  font-size: 13px;
 }
-.event-countdown-list a:hover,
-.event-countdown-link:hover { text-decoration: underline; }
-.event-countdown-list strong,
-.event-countdown-link { color: var(--blue); }
-.event-countdown-list strong { font-variant-numeric: tabular-nums; }
-.event-countdown-link { font-weight: 700; font-size: 14px; }
+.event-countdown-list a:hover { border-color: #f9d487; }
+.event-countdown-description {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.event-countdown-name { font-size: clamp(16px, 1.45vw, 21px); font-weight: 700; line-height: 1.25; }
+.event-countdown-description time { color: #d5e4f2; font-size: 14px; }
+.event-countdown-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0 5px;
+  padding-inline-start: clamp(8px, 1.25vw, 18px);
+  border-inline-start: 1px solid #ffffff48;
+  color: #ffda8c;
+  white-space: nowrap;
+  font-size: clamp(13px, 1.15vw, 17px);
+}
+.event-countdown-days { font-size: clamp(25px, 2.8vw, 40px); font-variant-numeric: tabular-nums; line-height: 1; }
+.event-countdown-link { color: var(--blue); font-weight: 700; font-size: 14px; }
+.event-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.event-language:not([hidden]) { display: flex; gap: 6px; margin-top: 4px; }
+.event-language button { min-height: 36px; background: white; }
+.event-language button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
 .event-library { padding-bottom: 48px; }
 .event-grid {
   display: grid;
@@ -106,6 +139,4 @@
 }
 @media (max-width: 680px) {
   .event-countdown-inner { width: calc(100% - 24px); }
-  .event-countdown-list { order: 1; flex-basis: 100%; }
-  .event-countdown-link { margin-inline-start: auto; }
 }

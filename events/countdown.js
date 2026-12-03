@@ -1,7 +1,9 @@
 async function initializeEventCountdown() {
   const banner = document.querySelector(".event-countdown");
   const list = banner.querySelector(".event-countdown-list");
-  const scheduleUrl = new URL(banner.querySelector(".event-countdown-link").href);
+  const scheduleLink = banner.querySelector(".event-countdown-link");
+  const scheduleUrl = new URL(scheduleLink.href);
+  const languagePicker = document.querySelector(".event-language");
   const dayLength = 86400000;
   const getDay = date => Date.parse(date) / dayLength;
   let schedule = document;
@@ -14,11 +16,10 @@ async function initializeEventCountdown() {
 
   const events = [...schedule.querySelectorAll("[data-event]")].map(card => {
     const [start, end = start] = card.querySelectorAll("time[datetime]");
-    const url = new URL(scheduleUrl);
-    url.hash = card.id;
-
     return {
+      id: card.id,
       name: card.dataset.event,
+      nameEn: card.dataset.eventEn,
       start: getDay(start.dateTime),
       end: getDay(end.dateTime),
       calendar: new Intl.DateTimeFormat("en", {
@@ -27,32 +28,65 @@ async function initializeEventCountdown() {
         month: "2-digit",
         day: "2-digit",
       }),
-      url,
     };
   });
   if (!events.length) return;
 
   let previousState;
   function renderCountdown() {
+    const english = languagePicker && document.documentElement.lang === "en";
     const now = new Date();
     const daysUntil = events.map(event => {
       const parts = Object.fromEntries(event.calendar.formatToParts(now).map(part => [part.type, part.value]));
       const today = getDay(`${parts.year}-${parts.month}-${parts.day}`);
       return today <= event.end ? event.start - today : null;
     });
-    const state = daysUntil.join(",");
+    const state = `${english}:${daysUntil.join(",")}`;
     if (state === previousState) return;
     previousState = state;
+
+    const localizedUrl = new URL(scheduleUrl);
+    if (english) localizedUrl.searchParams.set("lang", "en");
+    scheduleLink.href = localizedUrl;
+    const dateFormatter = new Intl.DateTimeFormat(english ? "en-GB" : "zh-CN", {
+      timeZone: "UTC",
+      month: english ? "short" : "long",
+      day: "numeric",
+      weekday: "long",
+    });
 
     const items = events.flatMap((event, index) => {
       const days = daysUntil[index];
       if (days === null || days > 14) return [];
 
       const link = document.createElement("a");
-      link.href = event.url;
+      const eventUrl = new URL(localizedUrl);
+      eventUrl.hash = event.id;
+      link.href = eventUrl;
+
+      const description = document.createElement("span");
+      description.className = "event-countdown-description";
+      const name = document.createElement("span");
+      name.className = "event-countdown-name";
+      name.textContent = english ? event.nameEn : event.name;
+      const date = document.createElement("time");
+      const startsAt = new Date(event.start * dayLength);
+      date.dateTime = startsAt.toISOString().slice(0, 10);
+      date.textContent = dateFormatter.format(startsAt);
+      description.append(name, date);
+
       const status = document.createElement("strong");
-      status.textContent = days > 0 ? `还有 ${days} 天` : "进行中";
-      link.append(event.name + " ", status);
+      status.className = "event-countdown-status";
+      if (days > 0) {
+        const number = document.createElement("span");
+        number.className = "event-countdown-days";
+        number.textContent = days;
+        const unit = english ? (days === 1 ? "day" : "days") : "天";
+        status.append(english ? "Opens in " : "距开幕 ", number, " " + unit);
+      } else {
+        status.textContent = english ? "In progress" : "进行中";
+      }
+      link.append(description, status);
       const item = document.createElement("li");
       item.append(link);
       return [item];
@@ -60,12 +94,43 @@ async function initializeEventCountdown() {
 
     if (!items.length) {
       const item = document.createElement("li");
-      item.textContent = "未来 14 天暂无活动";
+      item.textContent = english ? "No events in the next 14 days" : "未来 14 天暂无活动";
       items.push(item);
     }
 
     list.replaceChildren(...items);
     banner.hidden = false;
+  }
+
+  if (languagePicker) {
+    const buttons = [...languagePicker.querySelectorAll("[data-event-language]")];
+    const labels = [...document.querySelectorAll("[data-en-label]")].map(node => [node, node.getAttribute("aria-label")]);
+    const text = [...document.querySelectorAll("[data-en]")].map(node => [node, node.textContent]);
+    const originalTitle = document.title;
+    const pageUrl = new URL(window.location.href);
+
+    function selectLanguage(language, updateUrl = false) {
+      const english = language === "en";
+      document.documentElement.lang = language;
+      document.title = english ? "GLA Event Schedule · GLA Business Tools" : originalTitle;
+      for (const [node, chinese] of text) node.textContent = english ? node.dataset.en : chinese;
+      for (const [node, chinese] of labels) node.setAttribute("aria-label", english ? node.dataset.enLabel : chinese);
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.eventLanguage === language));
+
+      if (updateUrl && window.location.protocol !== "file:") {
+        const url = new URL(window.location.href);
+        if (english) url.searchParams.set("lang", "en");
+        else url.searchParams.delete("lang");
+        window.history.replaceState(null, "", url);
+      }
+      renderCountdown();
+    }
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => selectLanguage(button.dataset.eventLanguage, true));
+    }
+    selectLanguage(pageUrl.searchParams.get("lang") === "en" ? "en" : "zh-CN");
+    languagePicker.hidden = false;
   }
 
   renderCountdown();

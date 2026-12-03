@@ -7,84 +7,90 @@
   <title>GLA 活动日程 · GLA 业务工具</title>
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="./events.css">
-  <script src="./countdown.js" defer></script>
+  <link rel="stylesheet" href="./events.css?v=2">
+  <script src="./countdown.js?v=2" defer></script>
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-inner">
       <img src="../assets/gla-blue.svg" width="104" height="37" alt="GLA Global Logistics Alliance">
-      <nav class="tool-nav" aria-label="业务工具">
-        <a href="../">社媒图生成</a>
-        <a href="../email.html">邮件素材</a>
-        <a href="../booths/">展位效果图</a>
-        <a href="../sponsors/">赞助产品效果图</a>
-        <a href="../business-pdfs/">业务 PDF 资料</a>
-        <a href="./" aria-current="page">GLA 活动日程</a>
+      <nav class="tool-nav" aria-label="业务工具" data-en-label="Business tools">
+        <a href="../" data-en="Social Media Graphics">社媒图生成</a>
+        <a href="../email.html" data-en="Email Assets">邮件素材</a>
+        <a href="../booths/" data-en="Booth Mockups">展位效果图</a>
+        <a href="../sponsors/" data-en="Sponsorship Mockups">赞助产品效果图</a>
+        <a href="../business-pdfs/" data-en="Business PDFs">业务 PDF 资料</a>
+        <a href="./" aria-current="page" data-en="GLA Event Schedule">GLA 活动日程</a>
       </nav>
     </div>
   </header>
-  <aside class="event-countdown" aria-label="近期活动倒计时" hidden>
+  <aside class="event-countdown" aria-label="近期活动倒计时" data-en-label="Event countdowns" hidden>
     <div class="event-countdown-inner">
-      <h2>近 14 天活动</h2>
+      <h2 data-en="Upcoming Events">近期活动</h2>
       <ul class="event-countdown-list"></ul>
-      <a class="event-countdown-link" href="./#event-schedule">查看完整日程 →</a>
+      <a class="event-countdown-link" href="./#event-schedule" data-en="View full schedule →">查看完整日程 →</a>
     </div>
   </aside>
   <main class="event-library">
-    <header class="intro" id="event-schedule">
-      <h1>GLA 活动日程</h1>
-      <p>GLA 全球行 2026–2027 · 倒计时按活动当地日期计算</p>
+    <header class="intro event-intro" id="event-schedule">
+      <div>
+        <h1 data-en="GLA Event Schedule">GLA 活动日程</h1>
+        <p data-en="GLA Global Tour 2026–2027 · Countdowns use local event dates">GLA 全球行 2026–2027 · 倒计时按活动当地日期计算</p>
+      </div>
+      <div class="event-language" role="group" aria-label="网页语言" data-en-label="Page language" hidden>
+        <button class="quiet" type="button" lang="zh-CN" data-event-language="zh-CN" aria-pressed="true">中文</button>
+        <button class="quiet" type="button" lang="en" data-event-language="en" aria-pressed="false">English</button>
+      </div>
     </header>
-    <div class="event-grid" role="region" aria-label="全球行活动卡片" tabindex="0">
-      <article class="event-card" id="cilf-shenzhen" data-event="深圳物博会" data-time-zone="Asia/Shanghai">
-        <img src="./images/shenzhen.png" alt="" width="720" height="360">
+    <div class="event-grid" role="region" aria-label="全球行活动卡片" data-en-label="Global tour events" tabindex="0">
+      <article class="event-card" id="cilf-shenzhen" data-event="深圳物博会" data-event-en="CILF Shenzhen" data-time-zone="Asia/Shanghai">
+        <img src="./images/shenzhen.jpg" alt="" width="1920" height="1258">
         <div class="event-card-body">
-          <p class="event-card-location">中国 · 深圳</p>
-          <h2>中国（深圳）国际物流与供应链博览会（CILF 2026）</h2>
-          <p><time datetime="2026-12-02">2026年12月2日</time>–<time datetime="2026-12-04">4日</time></p>
-          <a href="https://scmfair.com/zh/event-highlightscn/agenda/agenda-2026/">活动官网</a>
+          <p class="event-card-location" data-en="Shenzhen, China">中国 · 深圳</p>
+          <h2 data-en="The 20th China (Shenzhen) International Logistics and Supply Chain Fair (CILF 2026)">中国（深圳）国际物流与供应链博览会（CILF 2026）</h2>
+          <p><time datetime="2026-12-02" data-en="Dec 2">2026年12月2日</time>–<time datetime="2026-12-04" data-en="4, 2026">4日</time></p>
+          <a href="https://scmfair.com/zh/event-highlightscn/agenda/agenda-2026/" data-en="Event website">活动官网</a>
         </div>
       </article>
-      <article class="event-card" id="iics-mumbai" data-event="印度 IICS" data-time-zone="Asia/Kolkata">
-        <img src="./images/mumbai.png" alt="" width="720" height="360">
+      <article class="event-card" id="iics-mumbai" data-event="印度 · IICS" data-event-en="IICS Mumbai" data-time-zone="Asia/Kolkata">
+        <img src="./images/mumbai.jpg" alt="" width="1024" height="683">
         <div class="event-card-body">
-          <p class="event-card-location">印度 · 孟买</p>
-          <h2>印度国际货运与物流展览会（IICS 2026）</h2>
-          <p><time datetime="2026-12-02">2026年12月2日</time>–<time datetime="2026-12-04">4日</time></p>
-          <a href="https://www.iicsexpo.com/iics-2026-mumbai-edition">活动官网</a>
+          <p class="event-card-location" data-en="Mumbai, India">印度 · 孟买</p>
+          <h2 data-en="2026 India International Cargo Show (IICS)">印度国际货运与物流展览会（IICS 2026）</h2>
+          <p><time datetime="2026-12-02" data-en="Dec 2">2026年12月2日</time>–<time datetime="2026-12-04" data-en="4, 2026">4日</time></p>
+          <a href="https://www.iicsexpo.com/iics-2026-mumbai-edition" data-en="Event website">活动官网</a>
         </div>
       </article>
-      <article class="event-card" id="logistex-muscat" data-event="阿曼 LogistEX" data-time-zone="Asia/Muscat">
-        <img src="./images/muscat.jpg" alt="" width="720" height="360">
+      <article class="event-card" id="logistex-muscat" data-event="阿曼 · LogistEX" data-event-en="LogistEX Oman" data-time-zone="Asia/Muscat">
+        <img src="./images/muscat.jpg" alt="" width="640" height="424">
         <div class="event-card-body">
-          <p class="event-card-location">阿曼 · 马斯喀特</p>
-          <h2>阿曼 LogistEX 2026 物流展览暨会议</h2>
-          <p><time datetime="2026-12-08">2026年12月8日</time>–<time datetime="2026-12-09">9日</time></p>
-          <a href="https://logistex.global/">活动官网</a>
+          <p class="event-card-location" data-en="Muscat, Oman">阿曼 · 马斯喀特</p>
+          <h2 data-en="LogistEX Oman 2026">阿曼 LogistEX 2026 物流展览暨会议</h2>
+          <p><time datetime="2026-12-08" data-en="Dec 8">2026年12月8日</time>–<time datetime="2026-12-09" data-en="9, 2026">9日</time></p>
+          <a href="https://logistex.global/" data-en="Event website">活动官网</a>
         </div>
       </article>
-      <article class="event-card" id="transport-logistic-munich" data-event="慕尼黑物流展" data-time-zone="Europe/Berlin">
-        <img src="./images/munich.png" alt="" width="720" height="360" loading="lazy">
+      <article class="event-card" id="transport-logistic-munich" data-event="慕尼黑物流展" data-event-en="transport logistic Munich" data-time-zone="Europe/Berlin">
+        <img src="./images/munich.jpg" alt="" width="681" height="450" loading="lazy">
         <div class="event-card-body">
-          <p class="event-card-location">德国 · 慕尼黑</p>
-          <h2>2027 慕尼黑国际物流博览会</h2>
-          <p><time datetime="2027-04-26">2027年4月26日</time>–<time datetime="2027-04-29">29日</time></p>
-          <a href="https://messe-muenchen.de/en/events/transport-logistic/">活动官网</a>
+          <p class="event-card-location" data-en="Munich, Germany">德国 · 慕尼黑</p>
+          <h2 data-en="transport logistic 2027">2027 慕尼黑国际物流博览会</h2>
+          <p><time datetime="2027-04-26" data-en="Apr 26">2027年4月26日</time>–<time datetime="2027-04-29" data-en="29, 2027">29日</time></p>
+          <a href="https://messe-muenchen.de/en/events/transport-logistic/" data-en="Event website">活动官网</a>
         </div>
       </article>
-      <article class="event-card" id="gla-16-shenzhen" data-event="第十六届 GLA 大会" data-time-zone="Asia/Shanghai">
-        <img src="./images/shenzhen.png" alt="" width="720" height="360" loading="lazy">
+      <article class="event-card" id="gla-16-shenzhen" data-event="第十六届 GLA 大会" data-event-en="16th GLA Conference" data-time-zone="Asia/Shanghai">
+        <img src="./images/shenzhen.jpg" alt="" width="1920" height="1258" loading="lazy">
         <div class="event-card-body">
-          <p class="event-card-location">中国 · 深圳</p>
-          <h2>第十六届GLA全球物流企业大会</h2>
-          <p><time datetime="2027-05-06">2027年5月6日</time>–<time datetime="2027-05-09">9日</time></p>
-          <p>深圳会展中心（福田）2号馆</p>
-          <a href="https://www.glafamilyevent.com/en/home">活动官网</a>
+          <p class="event-card-location" data-en="Shenzhen, China">中国 · 深圳</p>
+          <h2 data-en="The 16th GLA Global Logistics Conference">第十六届GLA全球物流企业大会</h2>
+          <p><time datetime="2027-05-06" data-en="May 6">2027年5月6日</time>–<time datetime="2027-05-09" data-en="9, 2027">9日</time></p>
+          <p data-en="Hall 2, Shenzhen Convention &amp; Exhibition Center (Futian)">深圳会展中心（福田）2号馆</p>
+          <a href="https://www.glafamilyevent.com/en/home" data-en="Event website">活动官网</a>
         </div>
       </article>
     </div>
-    <p class="event-scroll-hint">左右滑动查看更多活动</p>
+    <p class="event-scroll-hint" data-en="Swipe to see more events">左右滑动查看更多活动</p>
   </main>
 </body>
 </html>
