@@ -130,9 +130,10 @@
 .globe-credit {
   position: absolute;
   bottom: 7px;
-  right: 12px;
+  inset-inline: 8px;
   color: #bdd3e6;
   font-size: 10px;
+  text-align: center;
 }
 .globe-credit a { color: inherit; }
 
