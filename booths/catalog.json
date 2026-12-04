@@ -1,5 +1,35 @@
 [
   {
+    "company": "Grand Ocean Logistics",
+    "owner": "Mandy",
+    "size": "6×6m",
+    "type": "特展",
+    "variant": "Option 1 · 顶棚格栅 · v1",
+    "filename": "Grand Ocean Logistics-6×6m-特展-Option 1-顶棚格栅-尺寸标注-2K-v1.png",
+    "original": "originals/feeed64c04f70d07ad2a.png",
+    "thumbnail": "thumbs/feeed64c04f70d07ad2a.webp"
+  },
+  {
+    "company": "Grand Ocean Logistics",
+    "owner": "Mandy",
+    "size": "6×6m",
+    "type": "标展",
+    "variant": "三面开放 · 高机位 · v1",
+    "filename": "Grand Ocean Logistics-6×6m-标展-三面开放-高机位-尺寸标注-2K-v1.png",
+    "original": "originals/48aacb7c7f0681e4fc61.png",
+    "thumbnail": "thumbs/48aacb7c7f0681e4fc61.webp"
+  },
+  {
+    "company": "Grand Ocean Logistics",
+    "owner": "Mandy",
+    "size": "3×3m",
+    "type": "标展",
+    "variant": "v1",
+    "filename": "Grand Ocean Logistics-3×3m-标展-尺寸标注-2K-v1.png",
+    "original": "originals/5bed4cdf8f85da776870.png",
+    "thumbnail": "thumbs/5bed4cdf8f85da776870.webp"
+  },
+  {
     "company": "Unnaatim Logistics India Pvt Ltd",
     "owner": "Vanessa",
     "size": "3×3m",
