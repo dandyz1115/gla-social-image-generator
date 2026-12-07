@@ -56,69 +56,8 @@
   .city-card-title { margin: 0; font-size: 17px; font-weight: 600; }
   .city-card-region { margin: 1px 0 5px; color: #b5e4f2; font-size: 11px; }
   .city-card-intro { margin: 0; }
-  .route-feedback {
-    position: fixed;
-    right: max(16px, env(safe-area-inset-right));
-    bottom: max(16px, env(safe-area-inset-bottom));
-    z-index: 3;
-    display: inline-grid;
-    place-items: center;
-    min-height: 44px;
-    padding-inline: 14px;
-    border: 1px solid rgba(218, 240, 255, .37);
-    border-radius: 9px;
-    background: rgba(4, 14, 25, .86);
-    color: #f3faff;
-    font: 600 13px/1.5 -apple-system, "PingFang SC", sans-serif;
-    cursor: pointer;
-  }
-  .route-feedback:hover { background: #16344d; }
-  .route-feedback:focus-visible { outline: 2px solid #b5e4f2; outline-offset: 3px; }
-  #feedback-dialog {
-    width: min(390px, calc(100% - 28px));
-    max-height: calc(100% - 28px);
-    box-sizing: border-box;
-    padding: 20px;
-    border: 1px solid #b5e4f258;
-    border-radius: 12px;
-    background: #0b1928;
-    color: #f3faff;
-    font: 14px/1.55 -apple-system, "PingFang SC", sans-serif;
-  }
-  #feedback-dialog::backdrop { background: #0009; }
-  .feedback-heading, .feedback-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .feedback-heading h2 { margin: 0; font-size: 19px; }
-  #feedback-form { display: grid; gap: 10px; margin-top: 14px; }
-  #feedback-message {
-    width: 100%;
-    min-height: 116px;
-    box-sizing: border-box;
-    padding: 10px 12px;
-    resize: vertical;
-    border: 1px solid #b5e4f258;
-    border-radius: 6px;
-    background: #132b3e;
-    color: inherit;
-    font: inherit;
-  }
-  #feedback-dialog button {
-    min-height: 36px;
-    padding: 4px 10px;
-    border: 1px solid #b5e4f258;
-    border-radius: 6px;
-    background: #132b3e;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-  #feedback-dialog button:disabled { opacity: .6; cursor: wait; }
-  #feedback-dialog a, #feedback-status { color: #b5e4f2; }
-  #feedback-status { margin: 0; }
-  @media (max-width: 640px) {
-    #bottom-hud { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px); }
-  }
   @media (max-width: 480px) {
-    #bottom-hud { inset-inline: 10px; gap: 7px; }
+    #bottom-hud { inset: auto 10px 12px; gap: 7px; }
     #city-cards { gap: 8px; }
     .city-card { padding: 9px 10px 10px; font-size: 12px; }
     .city-card-title { font-size: 15px; }
@@ -157,24 +96,6 @@
   </div>
   <div id="hint"><span id="selection-hint">点击城市选择出发地</span> · 拖拽旋转 · 滚轮缩放</div>
 </div>
-<button class="route-feedback" type="button" aria-haspopup="dialog" aria-controls="feedback-dialog">反馈</button>
-<dialog id="feedback-dialog" aria-labelledby="feedback-title">
-  <div class="feedback-heading">
-    <h2 id="feedback-title">航线页面反馈</h2>
-    <button id="feedback-close" type="button">关闭</button>
-  </div>
-  <form id="feedback-form" action="https://formsubmit.co/ajax/190647625@qq.com" method="post">
-    <label for="feedback-message">反馈内容</label>
-    <textarea id="feedback-message" name="反馈内容" required maxlength="2000" autofocus></textarea>
-    <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
-    <p id="feedback-status" role="status"></p>
-    <div class="feedback-actions">
-      <button type="submit">发送反馈</button>
-      <a id="feedback-email" href="mailto:190647625@qq.com" hidden>改用邮件发送</a>
-    </div>
-  </form>
-</dialog>
-<script src="./feedback.js" defer></script>
 <script src="./vendor/three-0.128.0.min.js"></script>
 <script src="./vendor/OrbitControls-0.128.0.js"></script>
 <script>
