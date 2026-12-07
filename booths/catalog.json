@@ -1,5 +1,35 @@
 [
   {
+    "company": "WORLDWIDE LOGISTICS SYSTEMS LLC",
+    "owner": "Vanessa",
+    "size": "6×6m",
+    "type": "特展",
+    "variant": "Option 1 · 顶棚格栅 · v1",
+    "filename": "WORLDWIDE LOGISTICS SYSTEMS LLC-6×6m-特展-Option 1-顶棚格栅-尺寸标注-2K-v1.png",
+    "original": "originals/a260cf1ab004e846d958.png",
+    "thumbnail": "thumbs/a260cf1ab004e846d958.webp"
+  },
+  {
+    "company": "WORLDWIDE LOGISTICS SYSTEMS LLC",
+    "owner": "Vanessa",
+    "size": "6×6m",
+    "type": "标展",
+    "variant": "三面开放 · 高机位 · v1",
+    "filename": "WORLDWIDE LOGISTICS SYSTEMS LLC-6×6m-标展-三面开放-高机位-尺寸标注-2K-v1.png",
+    "original": "originals/352ef43110704b6d5bef.png",
+    "thumbnail": "thumbs/352ef43110704b6d5bef.webp"
+  },
+  {
+    "company": "HXYT 华信运通",
+    "owner": "Kianna",
+    "size": "3×3m",
+    "type": "标展",
+    "variant": "一面开 · 正面平视 · v1",
+    "filename": "HXYT 华信运通-3×3m-标展-一面开-正面平视-尺寸标注-2K-v1.png",
+    "original": "originals/7af4078d43a4947c0d4b.png",
+    "thumbnail": "thumbs/7af4078d43a4947c0d4b.webp"
+  },
+  {
     "company": "Miracle Logistics",
     "owner": "Kevin2",
     "size": "6×3m",
