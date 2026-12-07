@@ -56,6 +56,19 @@
   .city-card-title { margin: 0; font-size: 17px; font-weight: 600; }
   .city-card-region { margin: 1px 0 5px; color: #b5e4f2; font-size: 11px; }
   .city-card-intro { margin: 0; }
+  .city-visit { color: #ffd88a; text-underline-offset: 3px; pointer-events: auto; }
+  .city-card-intro:not([hidden]) + .city-visit { margin-top: 6px; }
+  .city-visit:not([hidden]) { display: block; }
+  .city-toolbar {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    color: #ffd88a; font: 13px/1.4 -apple-system, "PingFang SC", sans-serif;
+  }
+  #city-picker {
+    min-height: 36px; max-width: 100%; padding: 4px 10px;
+    border: 1px solid #dae9ff57; border-radius: 7px; color-scheme: dark;
+    background: #101c2b; color: #f3faff; font: inherit; pointer-events: auto;
+  }
+  #city-picker:focus-visible, .city-visit:focus-visible { outline: 2px solid #ffd88a; outline-offset: 3px; }
   @media (max-width: 480px) {
     #bottom-hud { inset: auto 10px 12px; gap: 7px; }
     #city-cards { gap: 8px; }
@@ -87,17 +100,26 @@
       <h2 class="city-card-title" id="departure-card-title"></h2>
       <p class="city-card-region"></p>
       <p class="city-card-intro"></p>
+      <a class="city-visit" target="_blank" rel="noopener" hidden></a>
     </aside>
     <aside class="city-card" id="destination-card" aria-labelledby="destination-card-title" hidden>
       <h2 class="city-card-title" id="destination-card-title"></h2>
       <p class="city-card-region"></p>
       <p class="city-card-intro"></p>
+      <a class="city-visit" target="_blank" rel="noopener" hidden></a>
     </aside>
+  </div>
+  <div class="city-toolbar">
+    <select id="city-picker" aria-label="选择航线城市">
+      <option value="">选择城市</option>
+    </select>
+    <span id="footprint-count"></span>
   </div>
   <div id="hint"><span id="selection-hint">点击城市选择出发地</span> · 拖拽旋转 · 滚轮缩放</div>
 </div>
 <script src="./vendor/three-0.128.0.min.js"></script>
 <script src="./vendor/OrbitControls-0.128.0.js"></script>
+<script src="./visits.js?v=1"></script>
 <script>
 (function () {
   const W = () => window.innerWidth, H = () => window.innerHeight;
@@ -324,6 +346,20 @@
       intro: '肯尼亚首都。紧邻市区的内罗毕国家公园可以看到长颈鹿、犀牛等野生动物，远处还能望见城市天际线。'
     }
   ];
+  const cityByName = new Map(CITIES.map(city => [city.name, city]));
+  for (const visit of GLA_VISITS) {
+    let city = cityByName.get(visit.name);
+    if (!city) {
+      city = {
+        name: visit.name, lat: visit.lat, lon: visit.lon, region: visit.region,
+        country: countryTime(visit.country, visit.timeZone),
+      };
+      cityByName.set(city.name, city);
+    }
+    city.visit = visit;
+    city.labelOffset = visit.labelOffset ?? city.labelOffset;
+  }
+
   const MARKER_R = EARTH_R * 1.022;
 
   function latLonToVec3(lat, lon) {
@@ -355,7 +391,7 @@
     sun.position.copy(solarDirection.value).transformDirection(surface.matrixWorld).multiplyScalar(6);
   }
 
-  function makeLabel(text) {
+  function makeLabel(text, color) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const font = '600 64px -apple-system, "PingFang SC", sans-serif';
@@ -367,7 +403,7 @@
     ctx.textBaseline = 'middle';
     ctx.shadowColor = '#000';
     ctx.shadowBlur = 12;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = color;
     ctx.fillText(text, canvas.width / 2, canvas.height / 2);
     const map = new THREE.CanvasTexture(canvas);
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
@@ -379,14 +415,16 @@
   const originMat = new THREE.MeshBasicMaterial({ color: 0xff6755 });
   const destinationMat = new THREE.MeshBasicMaterial({ color: 0x70dafa });
   const cityMat = new THREE.MeshBasicMaterial({ color: 0x44dd88 });
+  const visitMat = new THREE.MeshBasicMaterial({ color: 0xffd88a });
+  const cityMaterial = city => city.visit ? visitMat : cityMat;
   const markers = [];
   const cityDots = new Map();
 
   function addCity(city) {
     const direction = latLonToVec3(city.lat, city.lon);
-    const dot = new THREE.Mesh(markerGeo, cityMat);
+    const dot = new THREE.Mesh(markerGeo, cityMaterial(city));
     dot.position.copy(direction).multiplyScalar(MARKER_R);
-    const label = makeLabel(city.name);
+    const label = makeLabel(city.name, city.visit ? '#ffd88a' : '#fff');
     const north = latLonToVec3(city.lat + 1, city.lon).sub(direction).normalize();
     label.position.copy(direction).multiplyScalar(EARTH_R * 1.13)
       .addScaledVector(north, city.labelOffset || 0);
@@ -397,7 +435,7 @@
     cityDots.set(city, dot);
   }
 
-  CITIES.forEach(addCity);
+  cityByName.forEach(addCity);
 
   // ---------- 手动选择出发地和目的地 ----------
   const initialView = cityDots.get(SHENZHEN).position.clone().add(cityDots.get(MUSCAT).position).normalize();
@@ -514,6 +552,26 @@
   let destination = null;
   let route = null;
 
+  const cityPicker = document.getElementById('city-picker');
+  const visitedOptions = document.createElement('optgroup');
+  visitedOptions.label = 'GLA足迹';
+  const otherOptions = document.createElement('optgroup');
+  otherOptions.label = '其他城市';
+  const cityOrder = new Intl.Collator('zh-CN');
+  const cities = [...cityByName.values()].sort((a, b) => cityOrder.compare(a.name, b.name));
+  for (const city of cities) {
+    const options = city.visit ? visitedOptions : otherOptions;
+    const name = city.name === city.country.name ? city.name : city.name + ' · ' + city.country.name;
+    options.append(new Option(name, city.name));
+  }
+  cityPicker.append(visitedOptions, otherOptions);
+  document.getElementById('footprint-count').textContent = '● GLA足迹 · ' + visitedOptions.children.length + ' 座城市';
+  cityPicker.addEventListener('change', () => {
+    const city = cityByName.get(cityPicker.value);
+    if (city) selectCity(city);
+    cityPicker.value = '';
+  });
+
   function updateClock(city, time, zone, now) {
     if (!city) {
       time.textContent = '';
@@ -538,13 +596,21 @@
     card.hidden = !city;
     if (!city) return;
     card.querySelector('.city-card-title').textContent = city.name;
-    card.querySelector('.city-card-region').textContent = city.country.name + ' · ' + city.region;
-    card.querySelector('.city-card-intro').textContent = city.intro;
+    card.querySelector('.city-card-region').textContent = [city.country.name, city.region].filter(Boolean).join(' · ');
+    const intro = card.querySelector('.city-card-intro');
+    intro.hidden = !city.intro;
+    intro.textContent = city.intro ?? '';
+    const visit = card.querySelector('.city-visit');
+    visit.hidden = !city.visit;
+    if (city.visit) {
+      visit.href = city.visit.source;
+      visit.textContent = city.visit.record + ' ↗';
+    }
   }
 
   function selectCity(city) {
-    if (departure) cityDots.get(departure).material = cityMat;
-    if (destination) cityDots.get(destination).material = cityMat;
+    if (departure) cityDots.get(departure).material = cityMaterial(departure);
+    if (destination) cityDots.get(destination).material = cityMaterial(destination);
 
     if (route) {
       const nextDestination = city === departure || city === destination ? departure : city;
