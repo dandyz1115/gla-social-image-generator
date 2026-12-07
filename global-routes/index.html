@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 全球航线</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #000; height: 100%; }
+  #route-status {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 2;
+    width: min(368px, calc(100% - 24px));
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px clamp(10px, 5vw, 28px);
+    color: #fff;
+    font: 600 15px/1.5 -apple-system, "PingFang SC", sans-serif;
+    text-align: center; pointer-events: none; user-select: none;
+  }
+  #route-title { grid-column: 1 / -1; font-size: 16px; text-shadow: 0 1px 8px #000; }
+  .route-clock {
+    padding: 8px 10px 9px; border: 1px solid rgba(231, 244, 255, .16); border-radius: 10px;
+    background: rgba(10, 18, 32, .62);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .route-city { color: #c7cbd2; font-size: 13px; }
+  .route-country, .route-zone { display: block; min-height: 1.5em; color: #a8b2c1; font-size: 11px; font-weight: 400; }
+  .route-time {
+    display: block; font-size: clamp(19px, 6vw, 24px);
+    font-variant-numeric: tabular-nums; letter-spacing: .4px;
+  }
+  .route-time:empty::before { content: '--:--:--'; color: #757f90; }
+  #origin-time { color: #ff8877; }
+  #destination-time { color: #66eeaa; }
+  #route-distance { grid-column: 1 / -1; color: #d4dce6; font-size: 12px; font-weight: 400; }
+  #route-title:empty, #route-distance:empty { display: none; }
+  #bottom-hud {
+    position: fixed; inset: auto 16px 16px;
+    z-index: 2;
+    display: grid; gap: 10px; justify-items: center;
+    pointer-events: none;
+  }
+  #hint {
+    color: rgba(255,255,255,.55); font: 13px/1.6 -apple-system, "PingFang SC", sans-serif;
+    text-align: center; user-select: none;
+  }
+  #city-cards { width: min(620px, 100%); gap: 12px; justify-content: center; }
+  #city-cards:not([hidden]) { display: flex; }
+  .city-card {
+    flex: 0 1 304px; min-width: 0; box-sizing: border-box; padding: 11px 14px 12px;
+    border: 1px solid rgba(218, 240, 255, .37); border-radius: 9px;
+    background: linear-gradient(150deg, rgba(20, 47, 69, .55), rgba(4, 14, 25, .63));
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    backdrop-filter: blur(12px) saturate(120%);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .23);
+    color: #f3faff; font: 13px/1.55 -apple-system, "PingFang SC", sans-serif;
+  }
+  .city-card-title { margin: 0; font-size: 17px; font-weight: 600; }
+  .city-card-region { margin: 1px 0 5px; color: #b5e4f2; font-size: 11px; }
+  .city-card-intro { margin: 0; }
+  .route-feedback {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 3;
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 1px solid rgba(218, 240, 255, .37);
+    border-radius: 9px;
+    background: rgba(4, 14, 25, .86);
+    color: #f3faff;
+    font: 600 13px/1.5 -apple-system, "PingFang SC", sans-serif;
+    text-decoration: none;
+  }
+  .route-feedback:hover { background: #16344d; }
+  .route-feedback:focus-visible { outline: 2px solid #b5e4f2; outline-offset: 3px; }
+  @media (max-width: 640px) {
+    #bottom-hud { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px); }
+  }
+  @media (max-width: 480px) {
+    #bottom-hud { inset-inline: 10px; gap: 7px; }
+    #city-cards { gap: 8px; }
+    .city-card { padding: 9px 10px 10px; font-size: 12px; }
+    .city-card-title { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div id="route-status">
+  <div id="route-title"></div>
+  <div class="route-clock" role="group" aria-label="出发地">
+    <div class="route-city"><span aria-hidden="true">🛫</span> <span id="route-origin" aria-live="polite">出发地</span></div>
+    <span class="route-country" id="origin-country"></span>
+    <time class="route-time" id="origin-time"></time>
+    <span class="route-zone" id="origin-zone"></span>
+  </div>
+  <div class="route-clock" role="group" aria-label="目的地">
+    <div class="route-city"><span aria-hidden="true">🛬</span> <span id="route-destination" aria-live="polite">目的地</span></div>
+    <span class="route-country" id="destination-country"></span>
+    <time class="route-time" id="destination-time"></time>
+    <span class="route-zone" id="destination-zone"></span>
+  </div>
+  <span id="route-distance"></span>
+</div>
+<div id="bottom-hud">
+  <div id="city-cards" hidden>
+    <aside class="city-card" id="departure-card" aria-labelledby="departure-card-title" hidden>
+      <h2 class="city-card-title" id="departure-card-title"></h2>
+      <p class="city-card-region"></p>
+      <p class="city-card-intro"></p>
+    </aside>
+    <aside class="city-card" id="destination-card" aria-labelledby="destination-card-title" hidden>
+      <h2 class="city-card-title" id="destination-card-title"></h2>
+      <p class="city-card-region"></p>
+      <p class="city-card-intro"></p>
+    </aside>
+  </div>
+  <div id="hint"><span id="selection-hint">点击城市选择出发地</span> · 拖拽旋转 · 滚轮缩放</div>
+</div>
+<a class="route-feedback" href="https://www.wange.xyz/wange-feedback/" target="_blank" rel="noopener">反馈</a>
+<script src="./vendor/three-0.128.0.min.js"></script>
+<script src="./vendor/OrbitControls-0.128.0.js"></script>
+<script>
+(function () {
+  const W = () => window.innerWidth, H = () => window.innerHeight;
+
+  // ---------- 场景基础 ----------
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, W() / H(), 0.1, 1000);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W(), H());
+  document.body.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.minDistance = 1.6;
+  controls.maxDistance = 10;
+  controls.enablePan = false;
+
+  // ---------- 光照 ----------
+  const sun = new THREE.DirectionalLight(0xffffff, 1.15);
+  scene.add(sun);
+  scene.add(new THREE.AmbientLight(0x223344, 0.55));
+
+  // ---------- 星空 ----------
+  (function makeStars() {
+    const n = 3000, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const r = 60 + Math.random() * 200;
+      const t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+      pos[i * 3]     = r * Math.sin(p) * Math.cos(t);
+      pos[i * 3 + 1] = r * Math.cos(p);
+      pos[i * 3 + 2] = r * Math.sin(p) * Math.sin(t);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, sizeAttenuation: true, transparent: true, opacity: 0.85 });
+    scene.add(new THREE.Points(g, m));
+  })();
+
+  // ---------- 程序化兜底纹理（离线时也能看） ----------
+  function proceduralEarthTexture() {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, '#9db8d8'); grad.addColorStop(0.5, '#1a5fa8'); grad.addColorStop(1, '#9db8d8');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+    // 随机大陆色块
+    ctx.fillStyle = '#3e7d3a';
+    for (let i = 0; i < 40; i++) {
+      const x = Math.random() * 1024, y = 60 + Math.random() * 390;
+      ctx.beginPath();
+      for (let j = 0; j < 8; j++) {
+        const a = (j / 8) * Math.PI * 2, r = 30 + Math.random() * 70;
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.6;
+        j === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  function tryLoad(url, onOk, onFail) {
+    new THREE.TextureLoader().load(url, onOk, undefined, onFail);
+  }
+
+  // ---------- 地球 ----------
+  const EARTH_R = 1;
+  const earthGroup = new THREE.Group();
+  scene.add(earthGroup);
+  const surface = new THREE.Group();
+  earthGroup.add(surface);
+
+  const earthMat = new THREE.MeshPhongMaterial({
+    color: 0xffffff,
+    specular: new THREE.Color(0x333333),
+    shininess: 12
+  });
+  const emptyNightMap = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  emptyNightMap.needsUpdate = true;
+  const nightMap = { value: emptyNightMap };
+  const solarDirection = { value: new THREE.Vector3() };
+  earthMat.onBeforeCompile = shader => {
+    shader.uniforms.nightMap = nightMap;
+    shader.uniforms.solarDirection = solarDirection;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `
+      #include <common>
+      varying vec2 vEarthUv;
+      varying vec3 vEarthNormal;
+    `).replace('#include <uv_vertex>', `
+      #include <uv_vertex>
+      vEarthUv = uv;
+      vEarthNormal = normal;
+    `);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
+      #include <common>
+      uniform sampler2D nightMap;
+      uniform vec3 solarDirection;
+      varying vec2 vEarthUv;
+      varying vec3 vEarthNormal;
+    `).replace('#include <envmap_fragment>', `
+      #include <envmap_fragment>
+      float elevation = dot(normalize(vEarthNormal), solarDirection);
+      float daylight = smoothstep(-0.14, 0.12, elevation);
+      vec3 cityLights = pow(texture2D(nightMap, vEarthUv).rgb, vec3(1.3)) * vec3(1.5, 1.24, 0.94);
+      vec3 nightColor = diffuseColor.rgb * vec3(0.11, 0.15, 0.24) + vec3(0.006, 0.011, 0.022);
+      outgoingLight = mix(nightColor + cityLights, outgoingLight, daylight);
+    `);
+  };
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 96, 96), earthMat);
+  surface.add(earth);
+
+  // 云层
+  const cloudMat = new THREE.MeshPhongMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false
+  });
+  const clouds = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.012, 96, 96), cloudMat);
+  clouds.visible = false;
+  earthGroup.add(clouds);
+
+  // 大气辉光（菲涅尔着色器）
+  const atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_R * 1.12, 64, 64),
+    new THREE.ShaderMaterial({
+      vertexShader: `
+        varying vec3 vNormal;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        varying vec3 vNormal;
+        void main() {
+          float intensity = pow(0.65 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.5);
+          gl_FragColor = vec4(0.3, 0.6, 1.0, 1.0) * intensity;
+        }`,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      transparent: true
+    })
+  );
+  scene.add(atmosphere);
+
+  // 倾斜地轴
+  earthGroup.rotation.z = THREE.MathUtils.degToRad(-23.4);
+
+  // ---------- 加载 NASA 纹理，失败则用兜底 ----------
+  const BASE = 'https://threejs.org/examples/textures/planets/';
+  let textureCount = 0;
+  function onTexOk() { textureCount++; }
+  function onAnyFail() {
+    // 任意一张失败：整体切换为程序化纹理，保证一定有效果
+    earthMat.map = proceduralEarthTexture();
+    earthMat.needsUpdate = true;
+    cloudMat.opacity = 0.25;
+  }
+  let switched = false;
+  function failSafe() { if (!switched) { switched = true; onAnyFail(); } }
+
+  tryLoad(BASE + 'earth_atmos_2048.jpg', t => { earthMat.map = t; earthMat.needsUpdate = true; onTexOk(); }, failSafe);
+  tryLoad(BASE + 'earth_normal_2048.jpg', t => { earthMat.normalMap = t; earthMat.needsUpdate = true; onTexOk(); }, () => {});
+  tryLoad(BASE + 'earth_specular_2048.jpg', t => { earthMat.specularMap = t; earthMat.needsUpdate = true; onTexOk(); }, () => {});
+  tryLoad(BASE + 'earth_clouds_1024.png', t => { cloudMat.map = t; cloudMat.needsUpdate = true; clouds.visible = true; onTexOk(); }, () => {});
+  tryLoad(BASE + 'earth_lights_2048.png', t => { nightMap.value = t; }, () => {});
+
+  // 8 秒后若主纹理仍未到位，启用兜底
+  setTimeout(() => { if (textureCount === 0) failSafe(); }, 8000);
+
+  // ---------- 地点标记 ----------
+  function countryTime(name, timeZone) {
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'shortOffset'
+    });
+    return { name, clock, timeZone };
+  }
+
+  const CHINA = countryTime('中国', 'Asia/Shanghai');
+  const OMAN = countryTime('阿曼', 'Asia/Muscat');
+  const SHENZHEN = {
+    lat: 22.5431, lon: 114.0579, name: '深圳', country: CHINA, region: '广东',
+    intro: '毗邻香港的珠江口沿海城市，是中国最早设立的经济特区之一，以科技产业闻名。'
+  };
+  const MUSCAT = {
+    lat: 23.5859, lon: 58.4059, name: '马斯喀特', labelOffset: -0.045, country: OMAN, region: '马斯喀特省',
+    intro: '阿曼首都，坐落在北部海岸的群山与海湾之间，拥有马特拉传统市集和苏丹卡布斯大清真寺。'
+  };
+  const CITIES = [
+    SHENZHEN, MUSCAT,
+    {
+      lat: 17.0151, lon: 54.0924, name: '塞拉莱', country: OMAN, region: '佐法尔省',
+      intro: '阿曼南部的沿海城市。夏季季风给海岸和周边山地带来水汽，山坡随之披上绿意。'
+    },
+    {
+      lat: 24.3654, lon: 56.7472, name: '苏哈尔', labelOffset: 0.065, country: OMAN, region: '北巴提奈省',
+      intro: '阿曼北部的港口城市。临海的苏哈尔堡如今是一座博物馆，展示这座城市的航海历史。'
+    },
+    {
+      lat: 19.0760, lon: 72.8777, name: '孟买', country: countryTime('印度', 'Asia/Kolkata'), region: '马哈拉施特拉邦',
+      intro: '印度西海岸的港口城市，也是马哈拉施特拉邦首府。这里汇集了印度的许多金融机构，也是宝莱坞电影产业的中心。'
+    },
+    {
+      lat: 25.2048, lon: 55.2708, name: '迪拜', labelOffset: 0.155,
+      country: countryTime('阿联酋', 'Asia/Dubai'), region: '迪拜酋长国',
+      intro: '阿联酋的港口城市，沿迪拜河发展起来。河畔保留着传统街区，市中心矗立着哈利法塔。'
+    },
+    {
+      lat: 13.7563, lon: 100.5018, name: '曼谷', labelOffset: 0.03,
+      country: countryTime('泰国', 'Asia/Bangkok'), region: '曼谷直辖市',
+      intro: '泰国首都，湄南河穿城而过。大皇宫和玉佛寺位于历史城区，是这座城市的代表性地标。'
+    },
+    {
+      lat: 11.5564, lon: 104.9282, name: '金边', labelOffset: -0.09,
+      country: countryTime('柬埔寨', 'Asia/Phnom_Penh'), region: '金边直辖市',
+      intro: '柬埔寨首都，位于湄公河、洞里萨河和巴萨克河交会处。王宫与银塔坐落在河畔。'
+    },
+    {
+      lat: 38.9072, lon: -77.0369, name: '华盛顿', country: countryTime('美国', 'America/New_York'), region: '哥伦比亚特区',
+      intro: '美国首都，位于波托马克河畔。白宫、国会大厦和国家广场都坐落在市中心。'
+    },
+    {
+      lat: -1.2921, lon: 36.8219, name: '内罗毕', country: countryTime('肯尼亚', 'Africa/Nairobi'), region: '内罗毕郡',
+      intro: '肯尼亚首都。紧邻市区的内罗毕国家公园可以看到长颈鹿、犀牛等野生动物，远处还能望见城市天际线。'
+    }
+  ];
+  const MARKER_R = EARTH_R * 1.022;
+
+  function latLonToVec3(lat, lon) {
+    const phi = THREE.MathUtils.degToRad(90 - lat);
+    const theta = THREE.MathUtils.degToRad(lon + 180);
+    return new THREE.Vector3(-Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+  }
+
+  let lastSolarMinute = -1;
+  function updateSunlight() {
+    const now = Date.now();
+    const minute = Math.floor(now / 60000);
+    if (minute !== lastSolarMinute) {
+      lastSolarMinute = minute;
+      const year = new Date(now).getUTCFullYear();
+      const yearStart = Date.UTC(year, 0, 1);
+      const yearLength = Date.UTC(year + 1, 0, 1) - yearStart;
+      // NOAA 太阳位置近似公式使用年内时间计算太阳赤纬与时差。
+      const gamma = 2 * Math.PI * (now - yearStart - 43200000) / yearLength;
+      const timeCorrection = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+        - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+      const declination = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+        - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+        - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+      const longitude = (720 - (now % 86400000) / 60000 - timeCorrection) / 4;
+      solarDirection.value.copy(latLonToVec3(THREE.MathUtils.radToDeg(declination), longitude));
+    }
+    surface.updateWorldMatrix(true, false);
+    sun.position.copy(solarDirection.value).transformDirection(surface.matrixWorld).multiplyScalar(6);
+  }
+
+  function makeLabel(text) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const font = '600 64px -apple-system, "PingFang SC", sans-serif';
+    ctx.font = font;
+    canvas.width = Math.ceil(ctx.measureText(text).width) + 24;
+    canvas.height = 96;
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#000';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    const map = new THREE.CanvasTexture(canvas);
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
+    label.scale.set(canvas.width / 1024, canvas.height / 1024, 1);
+    return label;
+  }
+
+  const markerGeo = new THREE.SphereGeometry(0.013, 16, 16);
+  const originMat = new THREE.MeshBasicMaterial({ color: 0xff6755 });
+  const destinationMat = new THREE.MeshBasicMaterial({ color: 0x70dafa });
+  const cityMat = new THREE.MeshBasicMaterial({ color: 0x44dd88 });
+  const markers = [];
+  const cityDots = new Map();
+
+  function addCity(city) {
+    const direction = latLonToVec3(city.lat, city.lon);
+    const dot = new THREE.Mesh(markerGeo, cityMat);
+    dot.position.copy(direction).multiplyScalar(MARKER_R);
+    const label = makeLabel(city.name);
+    const north = latLonToVec3(city.lat + 1, city.lon).sub(direction).normalize();
+    label.position.copy(direction).multiplyScalar(EARTH_R * 1.13)
+      .addScaledVector(north, city.labelOffset || 0);
+    surface.add(dot, label);
+    dot.userData.city = city;
+    label.userData.city = city;
+    markers.push(dot, label);
+    cityDots.set(city, dot);
+  }
+
+  CITIES.forEach(addCity);
+
+  // ---------- 手动选择出发地和目的地 ----------
+  const initialView = cityDots.get(SHENZHEN).position.clone().add(cityDots.get(MUSCAT).position).normalize();
+  surface.updateWorldMatrix(true, false);
+  camera.position.copy(surface.localToWorld(initialView).multiplyScalar(3.2));
+  camera.lookAt(controls.target);
+
+  const routeMat = new THREE.MeshBasicMaterial({ color: 0xffcc33 });
+  const plane = makeAirliner();
+  const flightBasis = new THREE.Matrix4();
+  const flightForward = new THREE.Vector3();
+  const flightRight = new THREE.Vector3();
+  const flightUp = new THREE.Vector3();
+  plane.visible = false;
+  surface.add(plane);
+
+  // 飞机模型采用 +Z 朝前、+Y 朝上的局部坐标。
+  function makeAirliner() {
+    const aircraft = new THREE.Group();
+    aircraft.name = 'airliner';
+    aircraft.scale.setScalar(0.001);
+    const paint = new THREE.MeshPhongMaterial({
+      color: 0xf1f5fb, emissive: 0x8b9eb7, emissiveIntensity: 0.58, shininess: 55
+    });
+    const trim = new THREE.MeshPhongMaterial({
+      color: 0x329fc0, emissive: 0x247198, emissiveIntensity: 0.65, shininess: 36
+    });
+    const glass = new THREE.MeshBasicMaterial({ color: 0x13243a });
+
+    const profile = [
+      [0, -52], [2.5, -48], [4.8, -40], [7, -28], [8.3, -17], [8.3, 29],
+      [7.9, 35], [7, 41], [5.3, 46], [3, 50], [0, 52]
+    ];
+    const bodyGeometry = new THREE.LatheGeometry(profile.map(([radius, z]) => new THREE.Vector2(radius, z)), 28);
+    bodyGeometry.rotateX(Math.PI / 2);
+    const fuselage = new THREE.Mesh(bodyGeometry, paint);
+    fuselage.name = 'fuselage';
+    aircraft.add(fuselage);
+
+    function makeAirfoil(outline, thickness, material) {
+      const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)));
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+      geometry.rotateX(-Math.PI / 2);
+      geometry.translate(0, -thickness / 2, 0);
+      return new THREE.Mesh(geometry, material);
+    }
+
+    const wings = makeAirfoil([
+      [0, 16], [10, 14], [47, -6], [53, -10], [52, -17], [42, -17], [12, -12],
+      [-12, -12], [-42, -17], [-52, -17], [-53, -10], [-47, -6], [-10, 14]
+    ], 2.2, paint);
+    wings.name = 'swept-wings';
+    wings.position.y = -2.2;
+
+    const tailplane = makeAirfoil([
+      [0, -31], [20, -43], [20, -48], [14, -48], [0, -43],
+      [-14, -48], [-20, -48], [-20, -43]
+    ], 1.6, paint);
+    tailplane.position.y = 2;
+
+    const tailFin = makeAirfoil([[1, -30], [21, -43], [21, -48], [16, -50], [1, -50]], 1.9, trim);
+    tailFin.rotation.z = Math.PI / 2;
+    tailFin.name = 'vertical-tail';
+    aircraft.add(wings, tailplane, tailFin);
+
+    const nacelleGeometry = new THREE.CylinderGeometry(4.8, 3.6, 18, 20);
+    nacelleGeometry.rotateX(Math.PI / 2);
+    const intakeGeometry = new THREE.CircleGeometry(3.55, 20);
+    for (const side of [-1, 1]) {
+      const nacelle = new THREE.Mesh(nacelleGeometry, paint);
+      nacelle.name = 'engine';
+      nacelle.position.set(side * 21, -7, -1);
+      const intake = new THREE.Mesh(intakeGeometry, glass);
+      intake.position.z = 9.05;
+      nacelle.add(intake);
+      aircraft.add(nacelle);
+    }
+
+    const windowGeometry = new THREE.SphereGeometry(1, 12, 8);
+    const windscreen = new THREE.Mesh(windowGeometry, glass);
+    windscreen.position.set(0, 4.9, 37);
+    windscreen.scale.set(7, 3.5, 7.4);
+    aircraft.add(windscreen);
+
+    const windowsPerSide = 9;
+    const cabinWindows = new THREE.InstancedMesh(windowGeometry, glass, windowsPerSide * 2);
+    const windowMatrix = new THREE.Matrix4().makeScale(0.55, 0.85, 0.78);
+    for (let i = 0; i < windowsPerSide; i++) {
+      const z = 23 - i * 4.7;
+      windowMatrix.setPosition(8.05, 1.6, z);
+      cabinWindows.setMatrixAt(i, windowMatrix);
+      windowMatrix.setPosition(-8.05, 1.6, z);
+      cabinWindows.setMatrixAt(i + windowsPerSide, windowMatrix);
+    }
+    aircraft.add(cabinWindows);
+    return aircraft;
+  }
+
+  const routeOrigin = document.getElementById('route-origin');
+  const routeDestination = document.getElementById('route-destination');
+  const routeTitle = document.getElementById('route-title');
+  const originCountry = document.getElementById('origin-country');
+  const destinationCountry = document.getElementById('destination-country');
+  const originTime = document.getElementById('origin-time');
+  const destinationTime = document.getElementById('destination-time');
+  const originZone = document.getElementById('origin-zone');
+  const destinationZone = document.getElementById('destination-zone');
+  const routeDistance = document.getElementById('route-distance');
+  const selectionHint = document.getElementById('selection-hint');
+  const cityCards = document.getElementById('city-cards');
+  const departureCard = document.getElementById('departure-card');
+  const destinationCard = document.getElementById('destination-card');
+  let departure = null;
+  let destination = null;
+  let route = null;
+
+  function updateClock(city, time, zone, now) {
+    if (!city) {
+      time.textContent = '';
+      zone.textContent = '';
+      return;
+    }
+    const { clock, timeZone } = city.country;
+    const parts = Object.fromEntries(clock.formatToParts(now).map(part => [part.type, part.value]));
+    time.textContent = parts.hour + ':' + parts.minute + ':' + parts.second;
+    zone.textContent = parts.timeZoneName.replace(/^GMT/, 'UTC') + ' · ' + timeZone;
+  }
+
+  function updateClocks() {
+    const now = new Date();
+    updateClock(departure, originTime, originZone, now);
+    updateClock(destination, destinationTime, destinationZone, now);
+  }
+
+  setInterval(updateClocks, 1000);
+
+  function updateCityCard(card, city) {
+    card.hidden = !city;
+    if (!city) return;
+    card.querySelector('.city-card-title').textContent = city.name;
+    card.querySelector('.city-card-region').textContent = city.country.name + ' · ' + city.region;
+    card.querySelector('.city-card-intro').textContent = city.intro;
+  }
+
+  function selectCity(city) {
+    if (departure) cityDots.get(departure).material = cityMat;
+    if (destination) cityDots.get(destination).material = cityMat;
+
+    if (route) {
+      const nextDestination = city === departure || city === destination ? departure : city;
+      departure = destination;
+      destination = nextDestination;
+    } else if (departure && !destination) {
+      destination = city;
+      if (departure === city) departure = null;
+    } else {
+      if (destination === city) destination = null;
+      departure = city;
+    }
+    if (route) {
+      surface.remove(route.mesh);
+      route.mesh.geometry.dispose();
+      route = null;
+    }
+
+    routeOrigin.textContent = departure?.name ?? '出发地';
+    routeDestination.textContent = destination?.name ?? '目的地';
+    routeTitle.textContent = departure && destination ? departure.name + ' → ' + destination.name : '';
+    originCountry.textContent = departure?.country.name ?? '';
+    destinationCountry.textContent = destination?.country.name ?? '';
+    updateClocks();
+    routeDistance.textContent = '';
+    plane.visible = false;
+    if (departure) cityDots.get(departure).material = originMat;
+    if (destination) cityDots.get(destination).material = destinationMat;
+    selectionHint.textContent = departure ? '点击城市选择目的地' : '点击城市选择出发地';
+    if (departure && destination) startRoute(departure, destination);
+
+    const focus = surface.localToWorld(cityDots.get(city).position.clone()).normalize();
+    const zoom = camera.position.distanceTo(controls.target);
+    camera.position.copy(focus.multiplyScalar(zoom));
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+
+    updateCityCard(departureCard, departure);
+    updateCityCard(destinationCard, destination);
+    cityCards.hidden = false;
+  }
+
+  function startRoute(from, dest) {
+    const origin = cityDots.get(from).position.clone().normalize();
+    const end = cityDots.get(dest).position.clone().normalize();
+    const angle = origin.angleTo(end);
+    const turn = new THREE.Quaternion().setFromUnitVectors(origin, end);
+    const points = [];
+    for (let i = 0; i <= 64; i++) {
+      const t = i / 64;
+      const rotation = new THREE.Quaternion().slerp(turn, t);
+      const height = MARKER_R + (0.06 + angle * 0.22) * Math.sin(Math.PI * t);
+      points.push(origin.clone().applyQuaternion(rotation).multiplyScalar(height));
+    }
+
+    const curve = new THREE.CatmullRomCurve3(points);
+    const geometry = new THREE.TubeGeometry(curve, 192, 0.005, 8, false);
+    geometry.setDrawRange(0, 0);
+    const mesh = new THREE.Mesh(geometry, routeMat);
+    surface.add(mesh);
+    route = { curve, mesh, elapsed: 0, duration: Math.max(5, 4 + angle * 1.5) };
+    plane.visible = true;
+    placePlane(0);
+
+    routeDistance.textContent = '约 ' + Math.round(6371 * angle).toLocaleString('zh-CN') + ' km';
+    selectionHint.textContent = '点击航线两端可互换 · 点击其他城市接续航线';
+  }
+
+  function placePlane(progress) {
+    plane.position.copy(route.curve.getPointAt(progress));
+    flightForward.copy(route.curve.getTangentAt(progress));
+    flightRight.crossVectors(plane.position, flightForward).normalize();
+    flightUp.crossVectors(flightForward, flightRight).normalize();
+    plane.quaternion.setFromRotationMatrix(flightBasis.makeBasis(flightRight, flightUp, flightForward));
+  }
+
+  function updateRoute(dt) {
+    if (!route) return;
+    const pauseAtArrival = 1.2;
+    route.elapsed = (route.elapsed + dt) % (route.duration + pauseAtArrival);
+    const t = Math.min(route.elapsed / route.duration, 1);
+    const progress = t * t * (3 - 2 * t);
+    const geometry = route.mesh.geometry;
+    const indicesPerSegment = geometry.parameters.radialSegments * 6;
+    geometry.setDrawRange(0, Math.floor(geometry.index.count / indicesPerSegment * progress) * indicesPerSegment);
+    placePlane(progress);
+  }
+
+  // ---------- 区分点击和拖拽，背面地点不响应 ----------
+  const canvas = renderer.domElement;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const earthBounds = new THREE.Sphere(new THREE.Vector3(), EARTH_R);
+  const earthHit = new THREE.Vector3();
+  let press = null;
+
+  function distanceToEarth(ray) {
+    return ray.intersectSphere(earthBounds, earthHit) ? ray.origin.distanceTo(earthHit) : Infinity;
+  }
+
+  function pickCity(x, y) {
+    const bounds = canvas.getBoundingClientRect();
+    pointer.set(2 * (x - bounds.left) / bounds.width - 1, 1 - 2 * (y - bounds.top) / bounds.height);
+    raycaster.setFromCamera(pointer, camera);
+    const distance = distanceToEarth(raycaster.ray);
+    const hits = raycaster.intersectObjects(markers, false).filter(hit => hit.distance < distance);
+    const hit = hits.find(hit => !hit.object.isSprite) || hits[0];
+    return hit?.object.userData.city;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) {
+      press = null;
+      return;
+    }
+    if (e.button !== 0) return;
+    const city = pickCity(e.clientX, e.clientY);
+    press = city ? { id: e.pointerId, x: e.clientX, y: e.clientY, city } : null;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) press = null;
+    canvas.style.cursor = pickCity(e.clientX, e.clientY) ? 'pointer' : 'grab';
+  });
+  window.addEventListener('pointerup', e => {
+    if (press?.id !== e.pointerId) return;
+    const { x, y, city } = press;
+    press = null;
+    if (e.target === canvas && Math.hypot(e.clientX - x, e.clientY - y) <= 6 && pickCity(e.clientX, e.clientY) === city) {
+      selectCity(city);
+    }
+  });
+  window.addEventListener('pointercancel', e => {
+    if (press?.id === e.pointerId) press = null;
+  });
+
+  // ---------- 动画循环 ----------
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+    surface.rotation.y += dt * 0.05; // 地表、地点与航线一起自转
+    clouds.rotation.y += dt * 0.065; // 云层稍快
+    updateSunlight();
+    updateRoute(Math.min(dt, 0.1));
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = W() / H();
+    camera.updateProjectionMatrix();
+    renderer.setSize(W(), H());
+  });
+})();
+</script>
+</body>
+</html>
