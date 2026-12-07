@@ -1,3 +1,125 @@
+function initializeEventArchive() {
+  const archive = document.querySelector("#past-events");
+  if (!archive) return null;
+
+  const grid = document.querySelector(".event-grid");
+  const scrollHint = document.querySelector(".event-scroll-hint");
+  const yearList = archive.querySelector(".event-archive-years");
+  const period = archive.querySelector(".event-archive-period");
+  const years = new Map([...yearList.children].map(section => [Number(section.dataset.eventYear), section]));
+  const generatedYears = new Set();
+  const rows = new Map();
+
+  function getYearList(year) {
+    let section = years.get(year);
+    if (!section) {
+      section = document.createElement("details");
+      section.className = "event-archive-year";
+      section.dataset.eventYear = year;
+      const summary = document.createElement("summary");
+      summary.append(String(year), " ", document.createElement("span"));
+      section.append(summary);
+      const nextYear = [...yearList.children].find(child => Number(child.dataset.eventYear) < year);
+      yearList.insertBefore(section, nextYear ?? null);
+      years.set(year, section);
+      generatedYears.add(year);
+    }
+
+    let list = section.querySelector(".event-archive-list");
+    if (!list) {
+      list = document.createElement("ul");
+      list.className = "event-archive-list";
+      section.append(list);
+    }
+    return list;
+  }
+
+  function revealLinkedEvent() {
+    const item = rows.get(window.location.hash.slice(1));
+    if (!item) return;
+    archive.open = true;
+    item.closest(".event-archive-year").open = true;
+    item.scrollIntoView({ block: "center" });
+  }
+
+  window.addEventListener("hashchange", revealLinkedEvent);
+
+  return function renderArchive(events, timings, english, formatEventDates, dayLength) {
+    let linkedEventAdded = false;
+    for (const [index, event] of events.entries()) {
+      const { card } = event;
+      let row = rows.get(event.id);
+      if (!timings[index].archived) {
+        if (row) {
+          row.remove();
+          rows.delete(event.id);
+          card.id = event.id;
+        }
+        card.hidden = false;
+        continue;
+      }
+
+      card.hidden = true;
+      card.removeAttribute("id");
+      const startsAt = new Date(event.start * dayLength);
+      const endsAt = new Date(event.end * dayLength);
+      if (!row) {
+        row = document.createElement("li");
+        row.className = "event-archive-item";
+        row.id = event.id;
+        row.dataset.endDate = endsAt.toISOString().slice(0, 10);
+        const list = getYearList(endsAt.getUTCFullYear());
+        const before = [...list.children].find(item => {
+          const date = item.dataset.endDate ?? item.querySelector(".event-archive-date time:last-of-type")?.dateTime;
+          return date && date < row.dataset.endDate;
+        });
+        list.insertBefore(row, before ?? null);
+        rows.set(event.id, row);
+        linkedEventAdded ||= window.location.hash === `#${event.id}`;
+      }
+
+      const date = document.createElement("div");
+      date.className = "event-archive-date";
+      date.textContent = formatEventDates(startsAt, endsAt);
+      const detail = document.createElement("div");
+      const link = document.createElement("a");
+      link.href = card.querySelector(".event-card-footer a").href;
+      link.textContent = card.querySelector("h2").textContent;
+      detail.append(link);
+
+      if (card.hasAttribute("data-milestone")) {
+        const badge = document.createElement("span");
+        badge.className = "event-archive-milestone";
+        badge.textContent = english ? "Milestone" : "里程碑";
+        detail.append(badge);
+      }
+      for (const source of card.querySelectorAll(".event-card-location, .event-card-venue")) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = source.textContent;
+        detail.append(paragraph);
+      }
+      row.replaceChildren(date, detail);
+    }
+
+    for (const [year, section] of years) {
+      const count = section.querySelector(".event-archive-list")?.childElementCount ?? 0;
+      if (!count && generatedYears.has(year)) {
+        section.remove();
+        years.delete(year);
+        generatedYears.delete(year);
+        continue;
+      }
+      section.querySelector("summary span").textContent = english
+        ? `${count} ${count === 1 ? "record" : "records"}`
+        : `${count} 条`;
+    }
+    period.textContent = `${yearList.lastElementChild.dataset.eventYear}–${yearList.firstElementChild.dataset.eventYear}`;
+    grid.hidden = events.every(event => event.card.hidden);
+    if (scrollHint) scrollHint.hidden = grid.hidden;
+    if (linkedEventAdded) revealLinkedEvent();
+  };
+}
+
 async function initializeEventCountdown() {
   const banner = document.querySelector(".event-countdown");
   const list = banner.querySelector(".event-countdown-list");
@@ -63,6 +185,7 @@ async function initializeEventCountdown() {
   }
 
   const dayLength = 86400000;
+  const eventWindowDays = 14;
   const getDay = date => Date.parse(date) / dayLength;
   let schedule = document;
 
@@ -76,6 +199,7 @@ async function initializeEventCountdown() {
     const [start, end = start] = card.querySelectorAll("time[datetime]");
     return {
       id: card.id,
+      card,
       name: card.dataset.event,
       nameEn: card.dataset.eventEn,
       status: schedule === document ? card.querySelector(".event-card-status") : null,
@@ -90,6 +214,7 @@ async function initializeEventCountdown() {
     };
   });
   if (!events.length) return;
+  const renderArchive = schedule === document ? initializeEventArchive() : null;
 
   function updateEventStatus(status, days, english) {
     if (days === null) {
@@ -113,12 +238,15 @@ async function initializeEventCountdown() {
   function renderCountdown() {
     const english = languagePicker && document.documentElement.lang === "en";
     const now = new Date();
-    const daysUntil = events.map(event => {
+    const timings = events.map(event => {
       const parts = Object.fromEntries(event.calendar.formatToParts(now).map(part => [part.type, part.value]));
       const today = getDay(`${parts.year}-${parts.month}-${parts.day}`);
-      return today <= event.end ? event.start - today : null;
+      return {
+        days: today <= event.end ? event.start - today : null,
+        archived: today - event.end > eventWindowDays,
+      };
     });
-    const state = `${english}:${daysUntil.join(",")}`;
+    const state = JSON.stringify([english, timings]);
     if (state === previousState) return;
     previousState = state;
 
@@ -147,10 +275,12 @@ async function initializeEventCountdown() {
       return `${dateFormatter.format(startsAt)}–${dateFormatter.format(endsAt)}`;
     }
 
+    renderArchive?.(events, timings, english, formatEventDates, dayLength);
+
     const items = events.flatMap((event, index) => {
-      const days = daysUntil[index];
+      const { days } = timings[index];
       if (event.status) updateEventStatus(event.status, days, english);
-      if (days === null || days > 14) return [];
+      if (days === null || days > eventWindowDays) return [];
 
       const link = document.createElement("a");
       const eventUrl = new URL(localizedUrl);

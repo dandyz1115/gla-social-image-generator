@@ -107,6 +107,7 @@
   scroll-snap-type: x proximity;
   padding: 4px;
 }
+.event-grid[hidden], .event-card[hidden], .event-scroll-hint[hidden] { display: none; }
 .event-grid:focus-visible { outline: 2px solid #0088c4; }
 .event-scroll-hint {
   display: none;
