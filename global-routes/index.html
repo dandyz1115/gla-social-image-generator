@@ -119,7 +119,7 @@
 </div>
 <script src="./vendor/three-0.128.0.min.js"></script>
 <script src="./vendor/OrbitControls-0.128.0.js"></script>
-<script src="./visits.js?v=1"></script>
+<script src="./visits.js?v=2"></script>
 <script>
 (function () {
   const W = () => window.innerWidth, H = () => window.innerHeight;
@@ -351,7 +351,7 @@
     let city = cityByName.get(visit.name);
     if (!city) {
       city = {
-        name: visit.name, lat: visit.lat, lon: visit.lon, region: visit.region,
+        name: visit.name, lat: visit.lat, lon: visit.lon, region: visit.region, intro: visit.intro,
         country: countryTime(visit.country, visit.timeZone),
       };
       cityByName.set(city.name, city);
