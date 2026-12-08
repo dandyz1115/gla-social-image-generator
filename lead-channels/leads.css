@@ -51,6 +51,30 @@
   min-width: 0;
   padding: 48px 8px;
 }
+.globe-route-link {
+  position: absolute;
+  top: clamp(14px, 2vw, 28px);
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 164px;
+  min-height: 36px;
+  padding: 5px 14px;
+  border: 1px solid var(--lead-edge);
+  border-radius: 6px;
+  background: #092744e8;
+  color: var(--lead-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.globe-route-link span { color: var(--lead-accent); }
+.globe-route-link:hover { background: #163d5b; border-color: var(--lead-accent); }
 .globe-stage {
   position: relative;
   height: clamp(330px, 37vw, 465px);
