@@ -1,35 +1,5 @@
 [
   {
-    "company": "RSP Logistics",
-    "owner": "Vanessa",
-    "size": "6×6m",
-    "type": "特展",
-    "variant": "Option 1 · 顶棚格栅 · 晴天浅蓝 · v1",
-    "filename": "RSP Logistics-6×6m-特展-Option 1-顶棚格栅-晴天浅蓝-尺寸标注-2K-v1.png",
-    "original": "originals/63fdf448c99a4257782f.png",
-    "thumbnail": "thumbs/63fdf448c99a4257782f.webp"
-  },
-  {
-    "company": "RSP Logistics",
-    "owner": "Vanessa",
-    "size": "6×6m",
-    "type": "标展",
-    "variant": "标准有人66 · 三面开放 · 晴天浅蓝 · v1",
-    "filename": "RSP Logistics-6×6m-标展-标准有人66-三面开放-晴天浅蓝-尺寸标注-2K-v1.png",
-    "original": "originals/973d266a1aabaabd1650.png",
-    "thumbnail": "thumbs/973d266a1aabaabd1650.webp"
-  },
-  {
-    "company": "RSP Logistics",
-    "owner": "Vanessa",
-    "size": "3×3m",
-    "type": "标展",
-    "variant": "一面开 · 正面平视 · 晴天浅蓝 · v1",
-    "filename": "RSP Logistics-3×3m-标展-一面开-正面平视-晴天浅蓝-尺寸标注-2K-v1.png",
-    "original": "originals/cad68b44c9de8d2e7785.png",
-    "thumbnail": "thumbs/cad68b44c9de8d2e7785.webp"
-  },
-  {
     "company": "Asia Expo Logistic",
     "owner": "Vanessa",
     "size": "6×6m",
