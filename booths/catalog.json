@@ -1,5 +1,35 @@
 [
   {
+    "company": "Asia Expo Logistic",
+    "owner": "Vanessa",
+    "size": "6×6m",
+    "type": "特展",
+    "variant": "Option 1 · 顶棚格栅 · v1",
+    "filename": "Asia Expo Logistic-6×6m-特展-Option 1-顶棚格栅-尺寸标注-2K-v1.png",
+    "original": "originals/f213a277aab6ae3a8d80.png",
+    "thumbnail": "thumbs/f213a277aab6ae3a8d80.webp"
+  },
+  {
+    "company": "Asia Expo Logistic",
+    "owner": "Vanessa",
+    "size": "6×6m",
+    "type": "标展",
+    "variant": "标准有人66 · 三面开放 · v1",
+    "filename": "Asia Expo Logistic-6×6m-标展-标准有人66-三面开放-尺寸标注-2K-v1.png",
+    "original": "originals/c6560772dceec43b2614.png",
+    "thumbnail": "thumbs/c6560772dceec43b2614.webp"
+  },
+  {
+    "company": "Asia Expo Logistic",
+    "owner": "Vanessa",
+    "size": "3×3m",
+    "type": "标展",
+    "variant": "一面开 · 正面平视 · v1",
+    "filename": "Asia Expo Logistic-3×3m-标展-一面开-正面平视-尺寸标注-2K-v1.png",
+    "original": "originals/69ead9066bde75c83a1b.png",
+    "thumbnail": "thumbs/69ead9066bde75c83a1b.webp"
+  },
+  {
     "company": "ARL Transport",
     "owner": "Irene",
     "size": "3×3m",
