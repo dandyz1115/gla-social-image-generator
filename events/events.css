@@ -258,6 +258,48 @@
   text-decoration-color: #b5c9db;
 }
 .event-archive-item a:hover { color: var(--blue); }
+.event-album-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.event-album-links a {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #f4f8fc;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.event-album-links a:hover {
+  background: #eaf3fb;
+  text-decoration: underline;
+}
+.event-albums { margin: 0 4px 22px; }
+.event-albums > summary { background: #eaf3fb; border-radius: 7px; }
+.event-albums[open] > summary { border-bottom: 1px solid var(--line); border-radius: 7px 7px 0 0; }
+.event-album-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+}
+.event-album-library li {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.event-album-library h2 { color: var(--ink); font-size: 14px; line-height: 1.45; }
+@media (min-width: 360px) and (max-width: 520px) {
+  .event-album-library { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .event-archive-milestone {
   display: inline-block;
   margin-inline-start: 4px;
