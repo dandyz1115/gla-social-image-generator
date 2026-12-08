@@ -1,5 +1,45 @@
 [
   {
+    "company": "arkan",
+    "owner": "Miles",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 1 · 转角厚门楣 · 展会现场 · v2",
+    "filename": "arkan-6×12m-特展-Option 1-转角厚门楣-展会现场-尺寸标注-2K-v2.png",
+    "original": "originals/8b4b0f265fa93c937a5c.png",
+    "thumbnail": "thumbs/8b4b0f265fa93c937a5c.webp"
+  },
+  {
+    "company": "arkan",
+    "owner": "Miles",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 2 · 中轴通道 · 展会现场 · v1",
+    "filename": "arkan-6×12m-特展-Option 2-中轴通道-展会现场-尺寸标注-2K-v1.png",
+    "original": "originals/8db68491815b0c34daef.png",
+    "thumbnail": "thumbs/8db68491815b0c34daef.webp"
+  },
+  {
+    "company": "arkan",
+    "owner": "Miles",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 3 · 高门框 · 展会现场 · v1",
+    "filename": "arkan-6×12m-特展-Option 3-高门框-展会现场-尺寸标注-2K-v1.png",
+    "original": "originals/0205f3e7b1067e879094.png",
+    "thumbnail": "thumbs/0205f3e7b1067e879094.webp"
+  },
+  {
+    "company": "arkan",
+    "owner": "Miles",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 4 · 四边空顶 · 展会现场 · v1",
+    "filename": "arkan-6×12m-特展-Option 4-四边空顶-展会现场-尺寸标注-2K-v1.png",
+    "original": "originals/2c394a9c5666af645586.png",
+    "thumbnail": "thumbs/2c394a9c5666af645586.webp"
+  },
+  {
     "company": "VOLANTIS LOGISTICS",
     "owner": "Mandy",
     "size": "6×3m",
