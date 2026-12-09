@@ -1,0 +1,16 @@
+.business-pdf-library .brand-grid {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.brand-grid article { display: flex; flex-direction: column; }
+.brand-grid .body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.brand-grid .asset-preview { height: 165px; background: white; border-bottom: 1px solid var(--line); }
+.business-pdf-library .brand-grid img { width: 100%; height: 100%; max-height: 132px; object-fit: contain; }
+.asset-preview { cursor: zoom-in; }
+#image-preview { width: min(92vw, 1000px); max-width: 96vw; max-height: 95dvh; box-sizing: border-box; border: 0; padding: 14px; border-radius: 10px; }
+#image-preview::backdrop { background: rgb(10 25 45 / 75%); }
+#image-preview header, #image-preview footer:not([hidden]) { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+#image-preview footer { margin-top: 10px; }
+#image-preview button { padding: 6px 12px; flex-shrink: 0; }
+.preview-stage { margin-top: 10px; background: #f2f6fa; text-align: center; }
+.preview-stage img { display: block; background: white; width: 100%; height: min(69dvh, 880px); object-fit: contain; }

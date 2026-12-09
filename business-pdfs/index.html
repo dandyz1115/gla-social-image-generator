@@ -8,6 +8,8 @@
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=business-pdf">
   <link rel="stylesheet" href="../events/events.css?v=8">
+  <link rel="stylesheet" href="./previews.css">
+  <script src="./previews.js" defer></script>
   <script src="../events/countdown.js?v=6" defer></script>
 </head>
 <body>
@@ -45,19 +47,59 @@
     </header>
     <section aria-labelledby="brand-assets">
       <h2 id="brand-assets">品牌素材</h2>
-      <div class="actions">
-        <a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsC0tljbP" target="_blank" rel="noopener">GLA Logo ↗</a>
-        <a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsZi9Moel" target="_blank" rel="noopener">第16届GLA深圳大会 Logo（2027）↗</a>
-        <a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsrYa10UZ" target="_blank" rel="noopener">品牌字体（ZIP）↗</a>
-        <a href="https://drive.weixin.qq.com/s?k=AIMAqweJABssOtk0SE" target="_blank" rel="noopener">标化标语矢量文件（PDF）↗</a>
-        <a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsu3N8tPk" target="_blank" rel="noopener">文档模板（Word）↗</a>
+      <div class="grid brand-grid">
+        <article>
+          <a class="asset-preview" href="../assets/gla-blue.svg" aria-label="放大预览GLA Logo">
+            <img src="../assets/gla-blue.svg" alt="">
+          </a>
+          <div class="body">
+            <h3>GLA Logo</h3>
+            <div class="variant actions"><a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsC0tljbP" target="_blank" rel="noopener">打开微盘 ↗</a></div>
+          </div>
+        </article>
+        <article>
+          <a class="asset-preview" href="./previews/shenzhen-logo.svg" aria-label="放大预览第16届GLA深圳大会 Logo（2027）">
+            <img src="./previews/shenzhen-logo.svg" alt="">
+          </a>
+          <div class="body">
+            <h3>第16届GLA深圳大会 Logo（2027）</h3>
+            <div class="variant actions"><a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsZi9Moel" target="_blank" rel="noopener">打开微盘 ↗</a></div>
+          </div>
+        </article>
+        <article>
+          <a class="asset-preview" href="./previews/font-specimen.webp" aria-label="放大预览品牌字体（ZIP）">
+            <img src="./previews/font-specimen.webp" alt="">
+          </a>
+          <div class="body">
+            <h3>品牌字体（ZIP）</h3>
+            <div class="variant actions"><a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsrYa10UZ" target="_blank" rel="noopener">打开微盘 ↗</a></div>
+          </div>
+        </article>
+        <article>
+          <a class="asset-preview" href="./previews/brand-artwork.jpg" aria-label="放大预览标化标语矢量文件（PDF）">
+            <img src="./previews/brand-artwork.jpg" alt="">
+          </a>
+          <div class="body">
+            <h3>标化标语矢量文件（PDF）</h3>
+            <div class="variant actions"><a href="https://drive.weixin.qq.com/s?k=AIMAqweJABssOtk0SE" target="_blank" rel="noopener">打开微盘 ↗</a></div>
+          </div>
+        </article>
+        <article>
+          <a class="asset-preview" href="./previews/word-template.webp" aria-label="放大预览文档模板（Word）">
+            <img src="./previews/word-template.webp" alt="">
+          </a>
+          <div class="body">
+            <h3>文档模板（Word）</h3>
+            <div class="variant actions"><a href="https://drive.weixin.qq.com/s?k=AIMAqweJABsu3N8tPk" target="_blank" rel="noopener">打开微盘 ↗</a></div>
+          </div>
+        </article>
       </div>
     </section>
     <section aria-labelledby="conference-proposal">
       <h2 id="conference-proposal">第16届GLA深圳大会 Proposal</h2>
       <div class="grid">
         <article>
-          <a class="asset-preview" href="./GLA-16th-Shenzhen-2027-Proposal-zh-20261209.pdf" aria-label="预览第十六届GLA深圳大会手册 · 中文版">
+          <a class="asset-preview" data-edition="zh" data-pages="12" href="./previews/proposal-zh-1.webp" aria-label="预览第十六届GLA深圳大会手册 · 中文版">
             <img src="./GLA-16th-Shenzhen-2027-Proposal-zh-20261209-cover.jpg" width="460" height="650" alt="">
           </a>
           <div class="body">
@@ -72,7 +114,7 @@
           </div>
         </article>
         <article>
-          <a class="asset-preview" href="./GLA-16th-Shenzhen-2027-Proposal-en-20261209.pdf" aria-label="预览16th GLA Conference Proposal · 英文版">
+          <a class="asset-preview" data-edition="en" data-pages="12" href="./previews/proposal-en-1.webp" aria-label="预览16th GLA Conference Proposal · 英文版">
             <img src="./GLA-16th-Shenzhen-2027-Proposal-en-20261209-cover.jpg" width="460" height="650" alt="">
           </a>
           <div class="body">
@@ -92,7 +134,7 @@
       <h2 id="membership-heading">会员权益</h2>
       <div class="grid">
         <article>
-          <a class="asset-preview" href="./GLA-会员权益-中文版-20261120-V3.pdf" aria-label="预览中文版 PDF">
+          <a class="asset-preview" href="./membership-zh-cover-20261120-v3.jpg" aria-label="放大预览会员权益封面">
             <img src="./membership-zh-cover-20261120-v3.jpg" width="460" height="650" alt="">
           </a>
           <div class="body">
@@ -107,7 +149,7 @@
           </div>
         </article>
         <article>
-          <a class="asset-preview" href="./GLA-会员权益-英文版-20261120-V5.pdf" aria-label="预览英文版 PDF">
+          <a class="asset-preview" href="./membership-en-cover-20261120.jpg" aria-label="放大预览会员权益封面">
             <img src="./membership-en-cover-20261120.jpg" width="460" height="650" alt="">
           </a>
           <div class="body">
@@ -124,5 +166,14 @@
       </div>
     </section>
   </main>
+  <dialog id="image-preview" aria-labelledby="preview-title">
+    <header><strong id="preview-title"></strong><button type="button" data-close autofocus>关闭</button></header>
+    <div class="preview-stage"><img alt=""></div>
+    <footer hidden>
+      <button type="button" data-prev>上一页</button>
+      <span aria-live="polite"></span>
+      <button type="button" data-next>下一页</button>
+    </footer>
+  </dialog>
 </body>
 </html>
