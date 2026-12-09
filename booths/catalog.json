@@ -1,5 +1,35 @@
 [
   {
+    "company": "Hutchison Ports SOHAR",
+    "owner": "Miles",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 3 · 高门框 · 展会现场 · v1",
+    "filename": "Hutchison Ports SOHAR-6×12m-特展-Option 3-高门框-展会现场-尺寸标注-2K-v1.png",
+    "original": "originals/7095a40ed6fcd129d346.png",
+    "thumbnail": "thumbs/7095a40ed6fcd129d346.webp"
+  },
+  {
+    "company": "Hutchison Ports SOHAR",
+    "owner": "Miles",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 2 · 中轴通道 · 展会现场 · v1",
+    "filename": "Hutchison Ports SOHAR-6×12m-特展-Option 2-中轴通道-展会现场-尺寸标注-2K-v1.png",
+    "original": "originals/6b38c9a9d53e4439b6ec.png",
+    "thumbnail": "thumbs/6b38c9a9d53e4439b6ec.webp"
+  },
+  {
+    "company": "Hutchison Ports SOHAR",
+    "owner": "Miles",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 1 · 转角厚门楣 · 展会现场 · v1",
+    "filename": "Hutchison Ports SOHAR-6×12m-特展-Option 1-转角厚门楣-展会现场-尺寸标注-2K-v1.png",
+    "original": "originals/2b261eb0d6a5ee967a49.png",
+    "thumbnail": "thumbs/2b261eb0d6a5ee967a49.webp"
+  },
+  {
     "company": "ISA NORDIC (AAR) APS",
     "owner": "Vanessa",
     "size": "6×6m",
