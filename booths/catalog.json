@@ -84,10 +84,10 @@
     "owner": "Vanessa",
     "size": "12×6m",
     "type": "特展",
-    "variant": "Option 4 · 四边空顶 · 展会现场 · v3",
-    "filename": "ISA NORDIC (AAR) APS-6×12m-特展-Option 4-四边空顶-展会现场-尺寸标注-2K-v3.png",
-    "original": "originals/4f81441e1d164c7b7cdd.png",
-    "thumbnail": "thumbs/4f81441e1d164c7b7cdd.webp"
+    "variant": "Option 4 · 四边空顶 · 展会现场 · v4",
+    "filename": "ISA NORDIC (AAR) APS-6×12m-特展-Option 4-四边空顶-展会现场-尺寸标注-2K-v4.png",
+    "original": "originals/dc6227100419a30ae715.png",
+    "thumbnail": "thumbs/dc6227100419a30ae715.webp"
   },
   {
     "company": "verocargo",
@@ -208,46 +208,6 @@
     "filename": "MOVERS INTERNATIONAL-6×12m-特展-Option 1-转角厚门楣-展会现场-尺寸标注-2K-v1.png",
     "original": "originals/57fa31fae61d39d1c4b2.png",
     "thumbnail": "thumbs/57fa31fae61d39d1c4b2.webp"
-  },
-  {
-    "company": "verocargo",
-    "owner": "Vanessa",
-    "size": "6×6m",
-    "type": "标展",
-    "variant": "标准有人66 · 四比三 · 橙白暖色",
-    "filename": "verocargo-6×6m-标展-标准有人66-四比三-橙白暖色-2K.png",
-    "original": "originals/e00080ec92d29f3aa5dd.png",
-    "thumbnail": "thumbs/e00080ec92d29f3aa5dd.webp"
-  },
-  {
-    "company": "verocargo",
-    "owner": "Vanessa",
-    "size": "6×6m",
-    "type": "特展",
-    "variant": "Option 4 · 转角门楣 · 橙白暖色",
-    "filename": "verocargo-6×6m-特展-Option 4-转角门楣-橙白暖色-2K.png",
-    "original": "originals/6949bfd52bcbe3143cb8.png",
-    "thumbnail": "thumbs/6949bfd52bcbe3143cb8.webp"
-  },
-  {
-    "company": "verocargo",
-    "owner": "Vanessa",
-    "size": "6×6m",
-    "type": "特展",
-    "variant": "Option 2 · 弧形展墙 · 橙白暖色",
-    "filename": "verocargo-6×6m-特展-Option 2-弧形展墙-橙白暖色-2K.png",
-    "original": "originals/ee6a6a592771b84671dc.png",
-    "thumbnail": "thumbs/ee6a6a592771b84671dc.webp"
-  },
-  {
-    "company": "verocargo",
-    "owner": "Vanessa",
-    "size": "6×6m",
-    "type": "特展",
-    "variant": "Option 1 · 顶棚格栅 · 橙白暖色",
-    "filename": "verocargo-6×6m-特展-Option 1-顶棚格栅-橙白暖色-2K.png",
-    "original": "originals/5cbd73fa60c7cb998d84.png",
-    "thumbnail": "thumbs/5cbd73fa60c7cb998d84.webp"
   },
   {
     "company": "arkan",
