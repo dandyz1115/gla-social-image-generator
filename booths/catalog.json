@@ -1,5 +1,25 @@
 [
   {
+    "company": "HANS Training",
+    "owner": "Rita",
+    "size": "15×6m",
+    "type": "特展",
+    "variant": "悬挂楣牌 · v1",
+    "filename": "HANS Training-6×15m-特展-悬挂楣牌-2K-v1.png",
+    "original": "originals/a34a11ce599ab1a12e33.png",
+    "thumbnail": "thumbs/a34a11ce599ab1a12e33.webp"
+  },
+  {
+    "company": "HANS Training",
+    "owner": "Rita",
+    "size": "12×6m",
+    "type": "特展",
+    "variant": "Option 1 · 转角厚门楣 · v1",
+    "filename": "HANS Training-6×12m-特展-Option 1-转角厚门楣-2K-v1.png",
+    "original": "originals/056f9d8ba37065eee169.png",
+    "thumbnail": "thumbs/056f9d8ba37065eee169.webp"
+  },
+  {
     "company": "Hutchison Ports SOHAR",
     "owner": "Miles",
     "size": "12×6m",
