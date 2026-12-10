@@ -8,9 +8,9 @@
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=business-pdf">
   <link rel="stylesheet" href="../events/events.css?v=8">
-  <link rel="stylesheet" href="./previews.css?v=sidebar1">
+  <link rel="stylesheet" href="./previews.css?v=filters2">
   <script src="./previews.js" defer></script>
-  <script src="./resource-nav.js" defer></script>
+  <script src="./resource-nav.js?v=filters2" defer></script>
   <script src="../events/countdown.js?v=6" defer></script>
 </head>
 <body>
@@ -46,15 +46,24 @@
     <header class="intro">
       <h1>GLA资料</h1>
     </header>
-    <div class="resource-layout">
-      <nav class="resource-shortcuts" aria-label="资料分类">
+    <div class="resource-layout" id="resource-catalog">
+      <aside class="resource-rail" aria-label="查找资料">
+        <div class="resource-search" role="search" hidden>
+          <label for="resource-query">搜索资料</label>
+          <input id="resource-query" type="search" placeholder="输入名称、平台或关键词">
+        </div>
+        <nav class="resource-shortcuts" aria-label="资料分类">
+        <a href="#resource-catalog">全部<wbr>资料</a>
         <a href="#brand-assets">品牌<wbr>素材</a>
         <a href="#featured-videos">精选<wbr>视频</a>
         <a href="#social-media">社媒<wbr>二维码</a>
         <a href="#conference-proposal">大会<wbr>手册</a>
         <a href="#membership-heading">会员<wbr>权益</a>
-      </nav>
+        </nav>
+      </aside>
       <div class="resource-sections">
+        <p class="resource-status" role="status" aria-live="polite"></p>
+        <button class="quiet resource-reset" type="button" hidden>清除筛选和搜索</button>
     <section aria-labelledby="brand-assets">
       <h2 id="brand-assets">品牌素材</h2>
       <div class="grid brand-grid">

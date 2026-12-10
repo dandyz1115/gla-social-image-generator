@@ -1,34 +1,78 @@
-const shortcuts = [...document.querySelectorAll(".resource-shortcuts a")];
-const headings = shortcuts.map(link => document.getElementById(link.hash.slice(1)));
-let currentLink;
-let scheduled = false;
+(() => {
+  const catalog = document.getElementById("resource-catalog");
+  const links = [...catalog.querySelectorAll(".resource-shortcuts a")];
+  const search = document.getElementById("resource-query");
+  const status = catalog.querySelector(".resource-status");
+  const reset = catalog.querySelector(".resource-reset");
+  const all = links[0].hash;
 
-function updateCurrentSection() {
-  scheduled = false;
-  const last = headings.length - 1;
-  const atBottom = window.scrollY > 0 &&
-    Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
-  let index = 0;
-  for (let i = 1; i <= last; i++) {
-    if (headings[i].getBoundingClientRect().top > 18) break;
-    index = i;
+  function normalize(value) {
+    return value.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
   }
-  if (atBottom) index = last;
-  const link = shortcuts[index];
-  if (link === currentLink) return;
-  currentLink?.removeAttribute("aria-current");
-  link.setAttribute("aria-current", "location");
-  currentLink = link;
-}
 
-function scheduleUpdate() {
-  if (scheduled) return;
-  scheduled = true;
-  requestAnimationFrame(updateCurrentSection);
-}
+  const groups = links.slice(1).map(link => {
+    const heading = document.getElementById(link.hash.slice(1));
+    const section = heading.closest("section");
+    const groupName = link.textContent + " " + heading.textContent;
+    const cards = [...section.querySelectorAll("article")].map(element => ({
+      element,
+      text: normalize(groupName + " " + element.textContent)
+    }));
+    return { link, section, cards };
+  });
 
-window.addEventListener("scroll", scheduleUpdate, { passive: true });
-window.addEventListener("resize", scheduleUpdate);
-window.addEventListener("pageshow", scheduleUpdate);
-new ResizeObserver(scheduleUpdate).observe(document.body);
-updateCurrentSection();
+  function filterResources() {
+    const selected = links.find(link => link.hash === location.hash) || links[0];
+    const words = normalize(search.value).split(" ").filter(Boolean);
+    let count = 0;
+
+    for (const link of links) {
+      if (link === selected) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+    for (const { link, section, cards } of groups) {
+      const inCategory = selected.hash === all || selected === link;
+      let sectionCount = 0;
+      for (const { element, text } of cards) {
+        const visible = inCategory && words.every(word => text.includes(word));
+        if (!visible && !element.hidden) element.querySelector("video")?.pause();
+        element.hidden = !visible;
+        if (visible) sectionCount++;
+      }
+      section.hidden = sectionCount === 0;
+      count += sectionCount;
+    }
+    status.textContent = !count ? "没有找到匹配的资料" :
+      words.length || selected.hash !== all ? `共 ${count} 项资料` : "";
+    reset.hidden = count !== 0;
+  }
+
+  function showResults() {
+    filterResources();
+    if (catalog.getBoundingClientRect().top < 0) catalog.scrollIntoView();
+  }
+
+  function selectCategory(hash) {
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    showResults();
+  }
+
+  for (const link of links) {
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      selectCategory(link.hash);
+    });
+  }
+
+  search.addEventListener("input", showResults);
+  reset.addEventListener("click", () => {
+    search.value = "";
+    selectCategory(all);
+    search.focus({ preventScroll: true });
+  });
+  window.addEventListener("hashchange", showResults);
+  window.addEventListener("pageshow", filterResources);
+  catalog.querySelector(".resource-search").hidden = false;
+  filterResources();
+})();
