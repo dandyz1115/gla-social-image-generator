@@ -12,28 +12,38 @@
     const name = card.querySelector("h3").textContent;
     const destination = card.querySelector('.actions a[target="_blank"]');
     const account = document.createElement("li");
-    const label = document.createElement(destination ? "a" : "div");
-    label.className = "social-account";
-    if (destination) {
-      label.href = destination.href;
-      label.target = "_blank";
-      label.rel = "noopener noreferrer";
-      label.setAttribute("aria-label", `在新标签页打开${name}`);
-    }
+    account.className = "social-account";
+    account.dataset.socialQr = card.querySelector(".asset-preview").href;
+    account.dataset.account = name;
+    account.dataset.scanApp = card.dataset.icon === "douyin" ? "请用抖音扫码" : "";
 
     const icon = document.createElement("img");
     icon.src = `./social-icons/${card.dataset.icon}.svg`;
     icon.alt = "";
     icon.width = icon.height = 22;
-    label.append(icon, name);
 
-    const qr = document.createElement("img");
-    qr.className = "social-directory-qr";
-    qr.src = card.querySelector(".asset-preview").href;
-    qr.alt = `${name}二维码`;
-    qr.width = qr.height = 128;
-    if (card.dataset.icon === "douyin") qr.alt += "，请用抖音扫码";
-    account.append(label, qr);
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "social-account-qr";
+    trigger.setAttribute("aria-label", `查看${name}二维码`);
+    if (destination) {
+      const link = document.createElement("a");
+      link.href = destination.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", `在新标签页打开${name}`);
+      link.append(icon, name);
+      trigger.textContent = "扫码";
+      account.append(link, trigger);
+    } else {
+      trigger.classList.add("social-account-qr-only");
+      const hint = document.createElement("span");
+      hint.className = "social-account-hint";
+      hint.textContent = "扫码";
+      hint.setAttribute("aria-hidden", "true");
+      trigger.append(icon, name, hint);
+      account.append(trigger);
+    }
     accounts.append(account);
   }
   const compact = matchMedia("(max-width: 1000px)");

@@ -60,43 +60,63 @@
 .social-directory summary:focus-visible { outline: 2px solid var(--blue); }
 .social-directory-list {
   display: grid;
-  gap: 12px;
-  padding: 0;
+  gap: 2px;
+  padding: 5px 0 0;
+  border-top: 1px solid var(--line);
   margin: 0;
   list-style: none;
-}
-.social-directory-list li {
-  min-width: 0;
-  padding: 8px 0 0;
-  border-top: 1px solid var(--line);
 }
 .social-account {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 4px 6px;
-  color: var(--ink);
-  font-weight: 700;
+  min-width: 0;
+  gap: 2px;
 }
-.social-directory a.social-account {
+.social-account a, .social-account-qr {
+  min-height: 44px;
+  border: 0;
   border-radius: 5px;
   color: var(--blue);
-  text-decoration: none;
+  background: transparent;
 }
-.social-directory a.social-account:is(:hover, :focus-visible) {
+.social-account a, .social-account-qr-only {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 5px;
+  text-align: start;
+}
+.social-account a { text-decoration: none; overflow-wrap: anywhere; }
+.social-account-qr:not(.social-account-qr-only),
+.social-account-hint {
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.social-account-hint { margin-inline-start: auto; }
+.social-account :is(a, button):is(:hover, :focus-visible, [aria-expanded="true"]) {
   background: #eaf3fb;
-  text-decoration: underline;
+  color: var(--blue);
 }
+.social-account a:hover { text-decoration: underline; }
 .social-account img { flex: none; object-fit: contain; }
-.social-directory-qr {
-  display: block;
-  width: min(100%, 128px);
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-  margin: 4px auto 0;
+#social-qr-preview {
+  position: fixed;
+  z-index: 20;
+  width: min(218px, calc(100vw - 16px), max(80px, calc(100dvh - 52px)));
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 6px 24px #12253c2a;
+  text-align: center;
 }
+#social-qr-preview img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+#social-qr-preview figcaption { margin-top: 6px; font-size: 14px; color: var(--ink); }
 .resource-search { margin: 2px 2px 12px; }
 .resource-search label { display: block; margin-bottom: 6px; font-weight: 700; }
 .resource-search input { width: 100%; min-height: 44px; font-size: 16px; }

@@ -8,9 +8,10 @@
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=business-pdf">
   <link rel="stylesheet" href="../events/events.css?v=8">
-  <link rel="stylesheet" href="./previews.css?v=visible-social-qr1">
+  <link rel="stylesheet" href="./previews.css?v=all-social-popovers1">
   <script src="./previews.js" defer></script>
-  <script src="./resource-nav.js?v=visible-social-qr1" defer></script>
+  <script src="./resource-nav.js?v=all-social-popovers1" defer></script>
+  <script src="./social-qr.js?v=all-social-popovers1" defer></script>
   <script src="../events/countdown.js?v=6" defer></script>
 </head>
 <body>
@@ -285,6 +286,10 @@
       </div>
     </div>
   </main>
+  <figure id="social-qr-preview" aria-label="社媒二维码" hidden>
+    <img width="192" height="192" alt="">
+    <figcaption></figcaption>
+  </figure>
   <dialog id="image-preview" aria-labelledby="preview-title">
     <header><strong id="preview-title"></strong><button type="button" data-close autofocus>关闭</button></header>
     <div class="preview-stage"><img alt=""></div>
