@@ -201,7 +201,7 @@ async function initializeEventCountdown() {
       id: card.id,
       card,
       name: card.dataset.event,
-      nameEn: card.dataset.eventEn,
+      nameEn: card.querySelector("h2").dataset.en,
       status: schedule === document ? card.querySelector(".event-card-status") : null,
       start: getDay(start.dateTime),
       end: getDay(end.dateTime),
@@ -322,15 +322,20 @@ async function initializeEventCountdown() {
     const buttons = [...languagePicker.querySelectorAll("[data-event-language]")];
     const labels = [...document.querySelectorAll("[data-en-label]")].map(node => [node, node.getAttribute("aria-label")]);
     const text = [...document.querySelectorAll("[data-en]")].map(node => [node, node.textContent]);
+    const destinations = [...document.querySelectorAll("[data-en-href]")].map(node => [node, node.getAttribute("href")]);
+    const description = document.querySelector('meta[name="description"]');
+    const originalDescription = description.content;
     const originalTitle = document.title;
     const pageUrl = new URL(window.location.href);
 
     function selectLanguage(language, updateUrl = false) {
       const english = language === "en";
       document.documentElement.lang = language;
-      document.title = english ? "GLA Event Schedule · GLA Business Tools" : originalTitle;
+      document.title = english ? document.querySelector("h1").dataset.en + " · GLA Business Tools" : originalTitle;
+      description.content = english ? description.dataset.enContent : originalDescription;
       for (const [node, chinese] of text) node.textContent = english ? node.dataset.en : chinese;
       for (const [node, chinese] of labels) node.setAttribute("aria-label", english ? node.dataset.enLabel : chinese);
+      for (const [node, chinese] of destinations) node.setAttribute("href", english ? node.dataset.enHref : chinese);
       for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.eventLanguage === language));
 
       if (updateUrl && window.location.protocol !== "file:") {
