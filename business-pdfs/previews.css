@@ -14,3 +14,16 @@
 #image-preview button { padding: 6px 12px; flex-shrink: 0; }
 .preview-stage { margin-top: 10px; background: #f2f6fa; text-align: center; }
 .preview-stage img { display: block; background: white; width: 100%; height: min(69dvh, 880px); object-fit: contain; }
+
+.resource-shortcuts, .social-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; }
+.resource-shortcuts { margin-top: 14px; }
+.resource-shortcuts a, .social-heading a { color: var(--blue); font-size: 14px; text-underline-offset: 3px; }
+.social-heading { margin-bottom: 12px; }
+.social-heading h2 { margin: 0; }
+.business-pdf-library .video-grid, .business-pdf-library .social-grid { max-width: none; }
+.business-pdf-library .video-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); }
+.video-grid video, .video-link img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #122339; }
+.video-grid .media-kind { color: var(--muted); font-size: 13px; margin-bottom: 5px; }
+.business-pdf-library .social-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); }
+.social-grid .asset-preview { background: white; border-bottom: 1px solid var(--line); }
+.business-pdf-library .social-grid .asset-preview img { width: 132px; height: 132px; object-fit: contain; }
