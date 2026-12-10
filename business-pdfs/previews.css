@@ -71,9 +71,9 @@
   text-decoration: none;
 }
 .social-directory button { width: 100%; border: 0; background: transparent; text-align: start; }
-.social-directory button small { font-size: 12px; color: var(--muted); }
+.social-directory button small { margin-left: auto; white-space: nowrap; font-size: 12px; color: var(--muted); }
 .social-directory :is(a, button):is(:hover, :focus-visible, [aria-expanded="true"]) { background: #eaf3fb; }
-.social-directory a span { color: var(--muted); }
+.social-directory nav img { flex: none; object-fit: contain; }
 #social-qr-preview {
   position: fixed;
   z-index: 20;

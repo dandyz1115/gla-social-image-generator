@@ -11,29 +11,29 @@
   for (const card of catalog.querySelectorAll(".social-grid article")) {
     const name = card.querySelector("h3").textContent;
     const qr = card.querySelector(".actions [data-social-qr]");
+    const entry = document.createElement(qr ? "button" : "a");
+    entry.append(name);
     if (qr) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.socialQr = qr.href;
-      button.dataset.account = name;
+      entry.type = "button";
+      entry.dataset.socialQr = qr.href;
+      entry.dataset.account = name;
       qr.dataset.account = name;
       const hint = document.createElement("small");
       hint.setAttribute("aria-hidden", "true");
       hint.textContent = "扫码";
-      button.append(name, hint);
-      accountLinks.append(button);
-      continue;
+      entry.append(hint);
+    } else {
+      entry.href = card.querySelector('.actions a[target="_blank"]').href;
+      entry.target = "_blank";
+      entry.rel = "noopener noreferrer";
+      entry.setAttribute("aria-label", `在新标签页打开${name}`);
     }
-    const link = document.createElement("a");
-    link.href = card.querySelector('.actions a[target="_blank"]').href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.setAttribute("aria-label", `在新标签页打开${name}`);
-    const arrow = document.createElement("span");
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "↗";
-    link.append(name, arrow);
-    accountLinks.append(link);
+    const icon = document.createElement("img");
+    icon.src = `./social-icons/${card.dataset.icon}.svg`;
+    icon.alt = "";
+    icon.width = icon.height = 22;
+    entry.append(icon);
+    accountLinks.append(entry);
   }
   const compact = matchMedia("(max-width: 1000px)");
   function setDirectoryLayout() {
