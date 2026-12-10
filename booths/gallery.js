@@ -54,16 +54,70 @@ function describe(entry) {
   return [entry.size, entry.type, entry.owner].filter(Boolean).join(" · ");
 }
 
+const originalsBase = window.GLA_ORIGINALS_BASE
+  ? new URL(window.GLA_ORIGINALS_BASE)
+  : new URL("./", location.href);
+
+function originalURL(entry) {
+  if (!/^originals\/[0-9a-f]{20}\.(png|jpe?g|webp)$/i.test(entry.original)) {
+    throw new Error("Invalid original path");
+  }
+  return new URL(entry.original, originalsBase);
+}
+
 function downloadLink(link, entry) {
-  link.href = entry.original;
-  link.download = entry.filename;
+  link.href = originalURL(entry).href;
+  link.removeAttribute("download");
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.onclick = async (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (link.getAttribute("aria-busy") === "true") return;
+    link.setAttribute("aria-busy", "true");
+    const notice = document.querySelector("#download-notice");
+    document.querySelectorAll(".original-fallback").forEach((node) => node.remove());
+    notice.textContent = "正在下载原图…";
+    try {
+      const response = await fetch(originalURL(entry), {
+        mode: "cors", credentials: "omit", redirect: "error",
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!response.ok || !response.headers.get("Content-Type")?.startsWith("image/")) {
+        throw new Error("Original unavailable");
+      }
+      const url = URL.createObjectURL(await response.blob());
+      try {
+        const file = document.createElement("a");
+        file.href = url;
+        file.download = entry.filename;
+        document.body.append(file);
+        file.click();
+        file.remove();
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      notice.textContent = "已发起原图下载。";
+    } catch {
+      notice.textContent = "下载未完成，可直接打开原图后另存。";
+      const fallback = document.createElement("a");
+      fallback.className = "original-fallback";
+      fallback.href = originalURL(entry).href;
+      fallback.textContent = "直接打开原图";
+      fallback.target = "_blank";
+      fallback.rel = "noopener noreferrer";
+      link.insertAdjacentElement("afterend", fallback);
+    } finally {
+      link.removeAttribute("aria-busy");
+    }
+  };
 }
 
 function openPreview(entry) {
   document.querySelector("#preview-title").textContent = entry.company;
   document.querySelector("#preview-meta").textContent = [describe(entry), entry.variant].filter(Boolean).join(" · ");
   previewImage.alt = entry.company + " 效果图";
-  previewImage.src = entry.original;
+  previewImage.src = originalURL(entry).href;
   downloadLink(document.querySelector("#preview-download"), entry);
   preview.showModal();
 }
