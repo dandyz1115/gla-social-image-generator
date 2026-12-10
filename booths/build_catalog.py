@@ -18,6 +18,9 @@ EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 def publishable(path, root):
     relative = path.relative_to(root)
     name = path.stem
+    # Backdrops are registered explicitly; never scan old renders for publication.
+    if "背景板" in name:
+        return False
     if path.suffix.lower() not in EXTENSIONS or any(marker in name for marker in ("预览", "3D渲染", "3D模型")):
         return False
     if name in {"6x6标展", "F2 LOGISTICS-6×3m-特展-Option 3-四面门楣空顶-尺寸标注-2K"}:
@@ -105,6 +108,15 @@ def build(root, prune=False):
     entries.sort(key=lambda entry: (-entry["modified"], entry["filename"]))
     for entry in entries:
         del entry["modified"]
+    # Keep the explicitly published sponsor backdrop mockups in the booth gallery.
+    backdrop_file = HERE / "published_backdrops.json"
+    backdrops = json.loads(backdrop_file.read_text(encoding="utf-8")) if backdrop_file.exists() else []
+    for entry in backdrops:
+        for field, folder in (("original", "originals"), ("thumbnail", "thumbs")):
+            path = Path(entry[field])
+            if len(path.parts) != 2 or path.parts[0] != folder or not (HERE / path).is_file():
+                raise ValueError(f"Missing or invalid published backdrop asset: {entry[field]}")
+    entries = backdrops + entries
     (HERE / "catalog.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if prune:
         for key, folder in (("original", "originals"), ("thumbnail", "thumbs")):
