@@ -116,9 +116,18 @@ def build(source):
         entries.append(dict(company=title, owner=owner, type=kind, size="", variant=variant,
                             filename=local.name, original=original, thumbnail=thumbnail))
 
+    # Explicit public allowlist: never scan client archives for backdrop renders.
+    backdrop_file = HERE / "published_backdrops.json"
+    backdrops = json.loads(backdrop_file.read_text(encoding="utf-8")) if backdrop_file.exists() else []
+    for entry in backdrops:
+        for field, folder in (("original", "originals/"), ("thumbnail", "thumbs/")):
+            path = Path(entry[field])
+            if not entry[field].startswith(folder) or ".." in path.parts or not (HERE / path).is_file():
+                raise ValueError(f"Missing or invalid published backdrop asset: {entry[field]}")
+
     # Preserve the original product mockups; publish current sale resources as
     # one card per project, using the approved product-specific bilingual posters.
-    (HERE / "effect-catalog.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (HERE / "effect-catalog.json").write_text(json.dumps(backdrops + entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     inventory = json.loads((HERE / "availability.json").read_text())
     english = next(entry for entry in entries if "英文海报" in entry["filename"])
     chinese = next(entry for entry in entries if "中文海报" in entry["filename"])
@@ -163,7 +172,7 @@ def build(source):
                      variantEn='Available slots × ' + str(base['quantity']) + ' · ' + variant['descriptionEn'],
                      variantOf=variant['product'], posterIsPlaceholder=False)
         entries.insert(0, extra)
-    entries = entries + legacy_entries
+    entries = backdrops + entries + legacy_entries
     (HERE / "catalog.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
