@@ -7,33 +7,34 @@
   const all = links[0].hash;
 
   const directory = catalog.querySelector(".social-directory");
-  const accountLinks = directory.querySelector("nav");
+  const accounts = directory.querySelector(".social-directory-list");
   for (const card of catalog.querySelectorAll(".social-grid article")) {
     const name = card.querySelector("h3").textContent;
-    const qr = card.querySelector(".actions [data-social-qr]");
-    const entry = document.createElement(qr ? "button" : "a");
-    entry.append(name);
-    if (qr) {
-      entry.type = "button";
-      entry.dataset.socialQr = qr.href;
-      entry.dataset.account = name;
-      qr.dataset.account = name;
-      const hint = document.createElement("small");
-      hint.setAttribute("aria-hidden", "true");
-      hint.textContent = "扫码";
-      entry.append(hint);
-    } else {
-      entry.href = card.querySelector('.actions a[target="_blank"]').href;
-      entry.target = "_blank";
-      entry.rel = "noopener noreferrer";
-      entry.setAttribute("aria-label", `在新标签页打开${name}`);
+    const destination = card.querySelector('.actions a[target="_blank"]');
+    const account = document.createElement("li");
+    const label = document.createElement(destination ? "a" : "div");
+    label.className = "social-account";
+    if (destination) {
+      label.href = destination.href;
+      label.target = "_blank";
+      label.rel = "noopener noreferrer";
+      label.setAttribute("aria-label", `在新标签页打开${name}`);
     }
+
     const icon = document.createElement("img");
     icon.src = `./social-icons/${card.dataset.icon}.svg`;
     icon.alt = "";
     icon.width = icon.height = 22;
-    entry.append(icon);
-    accountLinks.append(entry);
+    label.append(icon, name);
+
+    const qr = document.createElement("img");
+    qr.className = "social-directory-qr";
+    qr.src = card.querySelector(".asset-preview").href;
+    qr.alt = `${name}二维码`;
+    qr.width = qr.height = 128;
+    if (card.dataset.icon === "douyin") qr.alt += "，请用抖音扫码";
+    account.append(label, qr);
+    accounts.append(account);
   }
   const compact = matchMedia("(max-width: 1000px)");
   function setDirectoryLayout() {
