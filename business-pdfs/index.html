@@ -8,8 +8,9 @@
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=business-pdf">
   <link rel="stylesheet" href="../events/events.css?v=8">
-  <link rel="stylesheet" href="./previews.css?v=media1">
+  <link rel="stylesheet" href="./previews.css?v=sidebar1">
   <script src="./previews.js" defer></script>
+  <script src="./resource-nav.js" defer></script>
   <script src="../events/countdown.js?v=6" defer></script>
 </head>
 <body>
@@ -44,8 +45,16 @@
   <main class="email-library business-pdf-library">
     <header class="intro">
       <h1>GLA资料</h1>
-      <nav class="resource-shortcuts" aria-label="资料分类"><a href="#brand-assets">品牌素材</a><a href="#featured-videos">精选视频</a><a href="#social-media">社媒二维码</a><a href="#conference-proposal">大会手册</a><a href="#membership-heading">会员权益</a></nav>
     </header>
+    <div class="resource-layout">
+      <nav class="resource-shortcuts" aria-label="资料分类">
+        <a href="#brand-assets">品牌<wbr>素材</a>
+        <a href="#featured-videos">精选<wbr>视频</a>
+        <a href="#social-media">社媒<wbr>二维码</a>
+        <a href="#conference-proposal">大会<wbr>手册</a>
+        <a href="#membership-heading">会员<wbr>权益</a>
+      </nav>
+      <div class="resource-sections">
     <section aria-labelledby="brand-assets">
       <h2 id="brand-assets">品牌素材</h2>
       <div class="grid brand-grid">
@@ -254,6 +263,8 @@
         </article>
       </div>
     </section>
+      </div>
+    </div>
   </main>
   <dialog id="image-preview" aria-labelledby="preview-title">
     <header><strong id="preview-title"></strong><button type="button" data-close autofocus>关闭</button></header>
