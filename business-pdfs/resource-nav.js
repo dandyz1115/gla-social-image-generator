@@ -10,6 +10,20 @@
   const accountLinks = directory.querySelector("nav");
   for (const card of catalog.querySelectorAll(".social-grid article")) {
     const name = card.querySelector("h3").textContent;
+    const qr = card.querySelector(".actions [data-social-qr]");
+    if (qr) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.socialQr = qr.href;
+      button.dataset.account = name;
+      qr.dataset.account = name;
+      const hint = document.createElement("small");
+      hint.setAttribute("aria-hidden", "true");
+      hint.textContent = "扫码";
+      button.append(name, hint);
+      accountLinks.append(button);
+      continue;
+    }
     const link = document.createElement("a");
     link.href = card.querySelector('.actions a[target="_blank"]').href;
     link.target = "_blank";

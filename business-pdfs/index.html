@@ -8,9 +8,10 @@
   <link rel="icon" href="../assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css?v=business-pdf">
   <link rel="stylesheet" href="../events/events.css?v=8">
-  <link rel="stylesheet" href="./previews.css?v=social-rail1">
+  <link rel="stylesheet" href="./previews.css?v=wechat-qr1">
   <script src="./previews.js" defer></script>
-  <script src="./resource-nav.js?v=social-rail1" defer></script>
+  <script src="./resource-nav.js?v=wechat-qr1" defer></script>
+  <script src="./social-qr.js?v=1" defer></script>
   <script src="../events/countdown.js?v=6" defer></script>
 </head>
 <body>
@@ -183,13 +184,13 @@
         <article>
           <a class="asset-preview" href="./social/wechat-official.png" aria-label="放大微信公众号二维码"><img src="./social/wechat-official.png" alt="" loading="lazy"></a>
           <div class="body"><h3>微信公众号</h3>
-            <div class="variant actions"><a href="http://weixin.qq.com/r/PD-_5vfEuqrFrbOF92ou" target="_blank" rel="noopener">打开账号 ↗</a><a href="./social/wechat-official.png" download="GLA-微信公众号-二维码.png">下载二维码</a></div>
+            <div class="variant actions"><a href="./social/wechat-official.png" data-social-qr>查看二维码</a><a href="./social/wechat-official.png" download="GLA-微信公众号-二维码.png">下载二维码</a></div>
           </div>
         </article>
         <article>
           <a class="asset-preview" href="./social/wechat-channels.png" aria-label="放大微信视频号二维码"><img src="./social/wechat-channels.png" alt="" loading="lazy"></a>
           <div class="body"><h3>微信视频号</h3>
-            <div class="variant actions"><a href="https://weixin.qq.com/f/MKgAm2RMygwBf7htQQkH-nc" target="_blank" rel="noopener">打开账号 ↗</a><a href="./social/wechat-channels.png" download="GLA-微信视频号-二维码.png">下载二维码</a></div>
+            <div class="variant actions"><a href="./social/wechat-channels.png" data-social-qr>查看二维码</a><a href="./social/wechat-channels.png" download="GLA-微信视频号-二维码.png">下载二维码</a></div>
           </div>
         </article>
         <article>
@@ -279,6 +280,10 @@
       </div>
     </div>
   </main>
+  <figure id="social-qr-preview" aria-label="微信二维码" hidden>
+    <img width="192" height="192" alt="">
+    <figcaption></figcaption>
+  </figure>
   <dialog id="image-preview" aria-labelledby="preview-title">
     <header><strong id="preview-title"></strong><button type="button" data-close autofocus>关闭</button></header>
     <div class="preview-stage"><img alt=""></div>
