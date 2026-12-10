@@ -6,6 +6,29 @@
   const reset = catalog.querySelector(".resource-reset");
   const all = links[0].hash;
 
+  const directory = catalog.querySelector(".social-directory");
+  const accountLinks = directory.querySelector("nav");
+  for (const card of catalog.querySelectorAll(".social-grid article")) {
+    const name = card.querySelector("h3").textContent;
+    const link = document.createElement("a");
+    link.href = card.querySelector('.actions a[target="_blank"]').href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", `在新标签页打开${name}`);
+    const arrow = document.createElement("span");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    link.append(name, arrow);
+    accountLinks.append(link);
+  }
+  const compact = matchMedia("(max-width: 1000px)");
+  function setDirectoryLayout() {
+    directory.open = !compact.matches;
+  }
+  setDirectoryLayout();
+  compact.addEventListener("change", setDirectoryLayout);
+  directory.hidden = false;
+
   function normalize(value) {
     return value.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
   }
