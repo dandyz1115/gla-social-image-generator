@@ -1,15 +1,5 @@
 [
   {
-    "company": "NGFS SINGAPORE PTE LTD",
-    "owner": "Rita",
-    "type": "赞助背景板",
-    "size": "",
-    "variant": "D区 · 单块背景板 · 接待展台",
-    "filename": "NGFS SINGAPORE PTE LTD-D区-单块背景板-接待展台-2K-v1.png",
-    "original": "originals/1a95f9ac93aeba2c9fb0.png",
-    "thumbnail": "thumbs/1a95f9ac93aeba2c9fb0.webp"
-  },
-  {
     "company": "GLA 赞助背景板默认模板",
     "owner": "",
     "type": "赞助背景板",
@@ -38,6 +28,16 @@
     "filename": "Master International Logistics-赞助背景板-全新生成-2K-v2.png",
     "original": "originals/9ee4fcdd7fb2e1e3e7a6.png",
     "thumbnail": "thumbs/9ee4fcdd7fb2e1e3e7a6.webp"
+  },
+  {
+    "company": "NGFS SINGAPORE PTE LTD",
+    "owner": "Rita",
+    "type": "标展",
+    "size": "3×3m",
+    "variant": "三面开 · D区",
+    "filename": "NGFS SINGAPORE PTE LTD-3×3m-标展-三面开-D区-2K.png",
+    "original": "originals/ca5dad8ee3c87bd3e52d.png",
+    "thumbnail": "thumbs/ca5dad8ee3c87bd3e52d.webp"
   },
   {
     "company": "SLOW WATERS",
