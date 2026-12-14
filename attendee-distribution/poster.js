@@ -103,14 +103,23 @@ function drawConferenceHeader(english) {
   const nameWidth = Math.ceil(Math.max(...widths));
   const height = english ? 90 : 76;
   const scale = .84;
-  const nameX = 159;
+  // Align the visible numeral glyphs, independently of the font's line box.
+  ctx.font = "700 100px Harmony, sans-serif";
+  const sample = ctx.measureText("16");
+  const digitSize = (english ? height : height * .76) * 100 / (sample.actualBoundingBoxAscent + sample.actualBoundingBoxDescent);
+  ctx.font = "700 " + digitSize + "px Harmony, sans-serif";
+  const digits = ctx.measureText("16");
+  const baseline = (height + digits.actualBoundingBoxAscent - digits.actualBoundingBoxDescent) / 2;
+  const suffixX = Math.ceil(digits.actualBoundingBoxRight) + 3;
+  const dividerX = suffixX + 38;
+  const nameX = dividerX + 14;
   ctx.save();
   ctx.translate(1020 - (nameX + nameWidth) * scale, 98 - height * scale / 2);
   ctx.scale(scale, scale);
-  text("16", 0, height, english ? 95 : 88);
+  text("16", 0, baseline, digitSize);
   ctx.font = "700 28px Harmony, sans-serif";
-  text("th", english ? 110 : 102, ctx.measureText("th").actualBoundingBoxAscent, 28);
-  line([[145, 0], [145, height]], blue, 2);
+  text("th", suffixX, baseline - digits.actualBoundingBoxAscent + ctx.measureText("th").actualBoundingBoxAscent, 28);
+  line([[dividerX, 0], [dividerX, height]], blue, 2);
   lines.forEach((value, i) => {
     ctx.font = "700 " + fontSize + "px Harmony, sans-serif";
     text(value, nameX, i * 30 + ctx.measureText(value).actualBoundingBoxAscent, fontSize);
