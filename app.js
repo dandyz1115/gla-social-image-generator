@@ -108,6 +108,14 @@ function readSettings() {
   return { edition, values, sum, title, figures, error };
 }
 
+function formatMetric(value, conferenceInChinese) {
+  const match = /^(\d{1,3}(?:[,，]\d{3})+|\d+)(\.\d+)?([+＋]?)(届?)$/.exec(value);
+  if (!match) return value;
+  const [, integer, fraction = "", plus, unit] = match;
+  const grouped = integer.replace(/[,，]/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return grouped + fraction + plus + (unit || (conferenceInChinese && !fraction ? "届" : ""));
+}
+
 function drawPoster(canvas, data) {
   const ctx = canvas.getContext("2d");
   const scale = canvas.width / 1080;
@@ -228,8 +236,7 @@ function drawPoster(canvas, data) {
   let left = 50;
   localized.metricWidths.forEach((width, index) => {
     const label = localized.metricNames[index];
-    const value = data.figures[index];
-    const figure = chinese && index === 3 && /^\d+[+＋]?$/.test(value) ? value + "届" : value;
+    const figure = formatMetric(data.figures[index], chinese && index === 3);
     if (index > 0) line([[left, 954], [left, 1020]], blue, 1);
     const center = left + width / 2;
     text(figure, center, 980, 28, blue, { weight: 700, align: "center", width: width - 24 });
