@@ -96,6 +96,7 @@ function labels(items, side) {
 }
 
 function drawConferenceHeader(english) {
+  ctx.textAlign = "left";
   const lines = english ? ["THE 16TH GLA GLOBAL", "LOGISTICS CONFERENCE"] : ["第十六届 GLA 全球物流企业大会"];
   const fontSize = english ? 29 : 27;
   ctx.font = "700 " + fontSize + "px Harmony, sans-serif";
