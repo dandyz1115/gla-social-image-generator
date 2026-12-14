@@ -95,6 +95,32 @@ function labels(items, side) {
   }
 }
 
+function drawConferenceHeader(english) {
+  const lines = english ? ["THE 16TH GLA GLOBAL", "LOGISTICS CONFERENCE"] : ["第十六届 GLA 全球物流企业大会"];
+  const fontSize = english ? 29 : 27;
+  ctx.font = "700 " + fontSize + "px Harmony, sans-serif";
+  const widths = lines.map(value => ctx.measureText(value).width);
+  const nameWidth = Math.ceil(Math.max(...widths));
+  const height = english ? 90 : 76;
+  const scale = .84;
+  const nameX = 159;
+  ctx.save();
+  ctx.translate(1020 - (nameX + nameWidth) * scale, 98 - height * scale / 2);
+  ctx.scale(scale, scale);
+  text("16", 0, height, english ? 95 : 88);
+  ctx.font = "700 28px Harmony, sans-serif";
+  text("th", english ? 110 : 102, ctx.measureText("th").actualBoundingBoxAscent, 28);
+  line([[145, 0], [145, height]], blue, 2);
+  lines.forEach((value, i) => {
+    ctx.font = "700 " + fontSize + "px Harmony, sans-serif";
+    text(value, nameX, i * 30 + ctx.measureText(value).actualBoundingBoxAscent, fontSize);
+  });
+  ctx.fillStyle = blue;
+  ctx.fillRect(nameX, height - 26, nameWidth, 26);
+  text(english ? "6–9 MAY 2027     SHENZHEN · CHINA" : "2027年5月6–9日       中国 · 深圳", nameX + nameWidth / 2, height - 6, 18, "center", 700, "white");
+  ctx.restore();
+}
+
 function draw(values, total, english) {
   const scale = canvas.width / 1080;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -105,18 +131,7 @@ function draw(values, total, english) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1080);
   ctx.drawImage(logo, 58, 56, 330, 330 * 43.84 / 173.28);
-  text("16", 473, 131, 76);
-  text("th", 558, 92, 29);
-  line([[602, 61], [602, 141]], blue, 2);
-  if (english) {
-    text("THE 16TH GLA GLOBAL", 620, 83, 29);
-    text("LOGISTICS CONFERENCE", 620, 115, 29);
-  } else {
-    text("第十六届 GLA 全球物流企业大会", 620, 107, 26);
-  }
-  ctx.fillStyle = blue;
-  ctx.fillRect(620, 123, 400, 26);
-  text(english ? "6–9 MAY 2027     SHENZHEN · CHINA" : "2027年5月6–9日       中国 · 深圳", 820, 143, 18, "center", 700, "white");
+  drawConferenceHeader(english);
   const title = english ? "PARTICIPANTS BY REGIONS" : "参会者分布";
   text(title, 540, 246, 48, "center");
   const halfWidth = ctx.measureText(title).width / 2;
