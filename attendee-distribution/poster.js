@@ -210,6 +210,8 @@ function draw(values, total, english) {
   labels(items, -1);
   labels(items, 1);
 
+  ctx.save();
+  ctx.translate(0, -Math.round(18 * scale) / scale);
   drawConferenceMetrics(english);
   const venue = english ? "Hall 2, Shenzhen Convention and Exhibition Center" : "深圳会展中心（福田）2号馆";
   const address = english ? "Fuhua Third Road, Futian District, Shenzhen, China" : "中国深圳市福田区福华三路";
@@ -217,6 +219,7 @@ function draw(values, total, english) {
   const addressBaseline = 1051;
   text(address, 58, addressBaseline, 18, "left", 400);
   drawRegistration(english, addressBaseline + ctx.measureText(address).actualBoundingBoxDescent);
+  ctx.restore();
 }
 
 function drawConferenceMetrics(english) {
