@@ -96,6 +96,8 @@ function labels(items, side) {
 }
 
 function draw(values, total, english) {
+  const scale = canvas.width / 1080;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   const bg = ctx.createLinearGradient(0, 0, 0, 1080);
   bg.addColorStop(0, "#d6ebfe");
   bg.addColorStop(.42, "#f3f9ff");
@@ -178,8 +180,14 @@ get("settings").addEventListener("input", refresh);
 get("settings").addEventListener("reset", () => requestAnimationFrame(refresh));
 get("settings").addEventListener("submit", event => event.preventDefault());
 get("language").addEventListener("change", refresh);
+get("size").addEventListener("change", () => {
+  canvas.width = canvas.height = Number(get("size").value);
+  if (ready) get("export-status").textContent = "";
+  refresh();
+});
 get("download").addEventListener("click", () => {
-  const name = "GLA-16-Attendee-Distribution-" + get("language").value + "-1080.png";
+  const size = canvas.width;
+  const name = "GLA-16-Attendee-Distribution-" + get("language").value + "-" + size + ".png";
   canvas.toBlob(blob => {
     if (!blob) {
       get("export-status").textContent = "导出失败，请重试。";
@@ -192,7 +200,7 @@ get("download").addEventListener("click", () => {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    get("export-status").textContent = "已生成 1080 × 1080 px PNG。";
+    get("export-status").textContent = `已生成 ${size} × ${size} px PNG。`;
   }, "image/png");
 });
 
