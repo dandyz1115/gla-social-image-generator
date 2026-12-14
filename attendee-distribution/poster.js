@@ -210,16 +210,49 @@ function draw(values, total, english) {
   labels(items, -1);
   labels(items, 1);
 
+  drawConferenceMetrics(english);
+  drawRegistration(english);
+}
+
+function drawConferenceMetrics(english) {
+  const metrics = [
+    ["150,000+", "一对一洽谈", "1-on-1 Meetings", 226],
+    ["15,000+ m²", "场地规模", "Event Space", 222],
+    ["350+", "专业展台", "Booths", 169],
+    ["130+", "国家", "Countries", 157],
+  ];
+  let left = 58;
   ctx.strokeStyle = "#649ace";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(58, 916, 774, 80);
-  text(english ? "Hall 2 · Shenzhen Convention and Exhibition Center (Futian)" : "深圳会展中心（福田）2号馆", 445, 966, english ? 23 : 30, "center");
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(left, 916, 774, 80);
+  metrics.forEach(([value, zh, en, width], i) => {
+    if (i) line([[left, 926], [left, 986]], "#649ace", 1.5);
+    const center = left + width / 2;
+    text(value, center, 952, 31, "center");
+    text(english ? en : zh, center, 979, 19, "center");
+    left += width;
+  });
+}
+
+function drawRegistration(english) {
+  const code = codes[english ? "en" : "zh"];
+  const scale = canvas.width / 1080;
+  // The source includes the four-module quiet zone. Snap every module to
+  // whole output pixels so the code stays crisp at both export resolutions.
+  const modules = code.naturalWidth / 4;
+  const size = modules * Math.round(3 * scale) / scale;
+  const left = Math.round((952 - size / 2) * scale) / scale;
+  const top = Math.round((951 - (size + 16) / 2) * scale) / scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(left, top, size, size + 16, 7);
+  ctx.clip();
   ctx.fillStyle = "white";
-  ctx.fillRect(882, 874, 140, 153);
+  ctx.fillRect(left, top, size, size + 16);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(codes[english ? "en" : "zh"], 891, 877, 122, 122);
-  ctx.imageSmoothingEnabled = true;
-  text(english ? "REGISTER" : "立即报名", 952, 1017, 17, "center", 700, "#172638");
+  ctx.drawImage(code, left, top, size, size);
+  text(english ? "REGISTER" : "立即报名", left + size / 2, top + size + 10, 16, "center", 700, "#172638");
+  ctx.restore();
 }
 
 function refresh() {
