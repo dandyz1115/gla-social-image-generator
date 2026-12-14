@@ -127,7 +127,21 @@ function drawConferenceHeader(english) {
   });
   ctx.fillStyle = blue;
   ctx.fillRect(nameX, height - 26, nameWidth, 26);
-  text(english ? "6–9 MAY 2027     SHENZHEN · CHINA" : "2027年5月6–9日   中国 · 深圳", nameX + nameWidth / 2, height - 6, 18, "center", 700, "white");
+  if (english) {
+    text("6–9 MAY 2027     SHENZHEN · CHINA", nameX + nameWidth / 2, height - 6, 18, "center", 700, "white");
+  } else {
+    const dateLine = "2027年5月6–9日   中国 · 深圳";
+    ctx.font = "700 18px Harmony, sans-serif";
+    const glyphs = Array.from(dateLine);
+    const widths = glyphs.map(char => ctx.measureText(char).width);
+    const inset = 10;
+    const spacing = (nameWidth - 2 * inset - widths.reduce((a, b) => a + b, 0)) / (glyphs.length - 1);
+    let x = nameX + inset;
+    glyphs.forEach((char, i) => {
+      text(char, x, height - 6, 18, "left", 700, "white");
+      x += widths[i] + spacing;
+    });
+  }
   ctx.restore();
 }
 
