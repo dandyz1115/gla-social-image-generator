@@ -103,12 +103,18 @@ function draw(values, total, english) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1080);
   ctx.drawImage(logo, 58, 56, 330, 330 * 43.84 / 173.28);
+  text("16", 473, 131, 76);
+  text("th", 558, 92, 29);
+  line([[602, 61], [602, 141]], blue, 2);
   if (english) {
-    text("The 16th GLA Global", 1020, 79, 34, "right");
-    text("Logistics Conference", 1020, 119, 34, "right");
+    text("THE 16TH GLA GLOBAL", 620, 83, 29);
+    text("LOGISTICS CONFERENCE", 620, 115, 29);
   } else {
-    text("第十六届 GLA 全球物流企业大会", 1020, 105, 34, "right");
+    text("第十六届 GLA 全球物流企业大会", 620, 107, 26);
   }
+  ctx.fillStyle = blue;
+  ctx.fillRect(620, 123, 400, 26);
+  text(english ? "6–9 MAY 2027     SHENZHEN · CHINA" : "2027年5月6–9日       中国 · 深圳", 820, 143, 18, "center", 700, "white");
   const title = english ? "PARTICIPANTS BY REGIONS" : "参会者分布";
   text(title, 540, 246, 48, "center");
   const halfWidth = ctx.measureText(title).width / 2;
@@ -144,9 +150,7 @@ function draw(values, total, english) {
   ctx.strokeStyle = "#649ace";
   ctx.lineWidth = 2;
   ctx.strokeRect(58, 916, 774, 80);
-  line([[415, 927], [415, 985]], "#649ace", 2);
-  text(english ? "6–9 MAY 2027" : "2027年5月6–9日", 237, 967, 29, "center");
-  text(english ? "SHENZHEN · CHINA" : "中国 · 深圳", 624, 967, 29, "center");
+  text(english ? "Hall 2 · Shenzhen Convention and Exhibition Center (Futian)" : "深圳会展中心（福田）2号馆", 445, 966, english ? 23 : 30, "center");
   ctx.fillStyle = "white";
   ctx.fillRect(882, 874, 140, 153);
   ctx.imageSmoothingEnabled = false;
