@@ -64,20 +64,32 @@ function line(points, color = blue, width = 2) {
 function labels(items, side) {
   const ordered = items.filter(item => item.side === side).sort((a, b) => a.y - b.y);
   // Reserve a two-line slot per region, including tightly clustered small slices.
-  let next = 315;
-  for (const item of ordered) {
-    item.labelY = Math.max(next, 582 + (item.y - 582) * 1.19);
-    next = item.labelY + 54;
-  }
-  next = 842;
-  for (const item of ordered.slice().reverse()) {
-    item.labelY = Math.min(next, item.labelY);
-    next = item.labelY - 54;
+  const gap = 54;
+  const slots = ordered.map(item => 582 + (item.y - 582) * 1.2);
+  // Centre each crowded group on its natural anchors before enforcing bounds.
+  const groups = [];
+  slots.forEach((y, i) => {
+    let group = { start: i, weight: 1, mean: y - i * gap };
+    while (groups.length && groups.at(-1).mean > group.mean) {
+      const prev = groups.pop();
+      const weight = prev.weight + group.weight;
+      group = { start: prev.start, weight, mean: (prev.mean * prev.weight + group.mean * group.weight) / weight };
+    }
+    groups.push(group);
+  });
+  for (const group of groups) {
+    const base = Math.max(308, Math.min(838 - (ordered.length - 1) * gap, group.mean));
+    for (let i = group.start; i < group.start + group.weight; i++) {
+      ordered[i].labelY = base + i * gap;
+    }
   }
   const align = side > 0 ? "left" : "right";
   for (const item of ordered) {
     const end = 540 + side * 312;
-    line([[item.x, item.y], [540 + side * 275, item.labelY], [end, item.labelY]], "#4983c7", 1.5);
+    const elbow = 540 + side * 255;
+    const stemX = 540 + (item.x - 540) * 1.06;
+    const stemY = 582 + (item.y - 582) * 1.06;
+    line([[item.x, item.y], [stemX, stemY], [elbow, item.labelY], [end, item.labelY]], "#4983c7", 1.5);
     text(item.percent, end + side * 7, item.labelY - 1, 25, align);
     text(item.name, end + side * 7, item.labelY + 22, 19, align, 400, "#243c58");
   }
@@ -105,7 +117,7 @@ function draw(values, total, english) {
   }
 
   const items = [];
-  let angle = -Math.PI / 3;
+  let angle = -106 * Math.PI / 180;
   values.forEach((value, i) => {
     if (!value) return;
     const sweep = value / total * 2 * Math.PI;
