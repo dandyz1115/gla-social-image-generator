@@ -102,18 +102,18 @@ function drawConferenceHeader(english) {
   ctx.font = "700 " + fontSize + "px Harmony, sans-serif";
   const widths = lines.map(value => ctx.measureText(value).width);
   const nameWidth = Math.ceil(Math.max(...widths));
-  const height = english ? 90 : 76;
+  const height = english ? 90 : 58;
   const scale = .84;
   // Align the visible numeral glyphs, independently of the font's line box.
   ctx.font = "700 100px Harmony, sans-serif";
   const sample = ctx.measureText("16");
-  const digitSize = (english ? height : height * .76) * 100 / (sample.actualBoundingBoxAscent + sample.actualBoundingBoxDescent);
+  const digitSize = (english ? height : 55) * 100 / (sample.actualBoundingBoxAscent + sample.actualBoundingBoxDescent);
   ctx.font = "700 " + digitSize + "px Harmony, sans-serif";
   const digits = ctx.measureText("16");
   const baseline = (height + digits.actualBoundingBoxAscent - digits.actualBoundingBoxDescent) / 2;
   const suffixX = Math.ceil(digits.actualBoundingBoxRight) + 3;
-  const dividerX = suffixX + 38;
-  const nameX = dividerX + 14;
+  const dividerX = suffixX + (english ? 38 : 34);
+  const nameX = dividerX + (english ? 14 : 9);
   ctx.save();
   ctx.translate(1020 - (nameX + nameWidth) * scale, 98 - height * scale / 2);
   ctx.scale(scale, scale);
@@ -127,7 +127,7 @@ function drawConferenceHeader(english) {
   });
   ctx.fillStyle = blue;
   ctx.fillRect(nameX, height - 26, nameWidth, 26);
-  text(english ? "6–9 MAY 2027     SHENZHEN · CHINA" : "2027年5月6–9日       中国 · 深圳", nameX + nameWidth / 2, height - 6, 18, "center", 700, "white");
+  text(english ? "6–9 MAY 2027     SHENZHEN · CHINA" : "2027年5月6–9日   中国 · 深圳", nameX + nameWidth / 2, height - 6, 18, "center", 700, "white");
   ctx.restore();
 }
 
