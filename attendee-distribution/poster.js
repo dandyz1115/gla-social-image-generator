@@ -214,8 +214,9 @@ function draw(values, total, english) {
   const venue = english ? "Hall 2, Shenzhen Convention and Exhibition Center" : "深圳会展中心（福田）2号馆";
   const address = english ? "Fuhua Third Road, Futian District, Shenzhen, China" : "中国深圳市福田区福华三路";
   text(venue, 58, 1026, 20);
-  text(address, 58, 1051, 18, "left", 400);
-  drawRegistration(english);
+  const addressBaseline = 1051;
+  text(address, 58, addressBaseline, 18, "left", 400);
+  drawRegistration(english, addressBaseline + ctx.measureText(address).actualBoundingBoxDescent);
 }
 
 function drawConferenceMetrics(english) {
@@ -238,7 +239,7 @@ function drawConferenceMetrics(english) {
   });
 }
 
-function drawRegistration(english) {
+function drawRegistration(english, bottom) {
   const code = codes[english ? "en" : "zh"];
   const scale = canvas.width / 1080;
   // The source includes the four-module quiet zone. Snap every module to
@@ -246,7 +247,7 @@ function drawRegistration(english) {
   const modules = code.naturalWidth / 4;
   const size = modules * Math.round(3 * scale) / scale;
   const left = Math.round((952 - size / 2) * scale) / scale;
-  const top = Math.round((951 - (size + 16) / 2) * scale) / scale;
+  const top = Math.round((bottom - size - 16) * scale) / scale;
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(left, top, size, size + 16, 7);
