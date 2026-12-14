@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="在线生成并下载 GLA 会员分布社媒图。">
+  <meta name="description" content="在线生成并下载 GLA 会员分布和大会参会者分布社媒图。">
   <title>GLA 社媒图生成器</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=business">
+  <link rel="stylesheet" href="./style.css?v=template-switch">
   <script defer src="./app.js?v=metric-grouping"></script>
+  <script type="module" src="./attendee-distribution/poster.js?v=home-switch"></script>
+  <script defer src="./template-switch.js"></script>
   <link rel="stylesheet" href="./events/events.css?v=8">
   <script src="./events/countdown.js?v=6" defer></script>
 </head>
@@ -41,57 +43,83 @@
     </div>
   </aside>
   <main>
-    <div class="intro">
-      <nav class="actions" aria-label="社媒图模板"><a href="./attendee-distribution/">第十六届大会 · 参会者分布 →</a></nav>
-      <h1>会员分布社媒图</h1>
-      <p>修改地区占比和底部指标，实时生成可下载的社媒图片。</p>
+    <div class="template-switch" role="group" aria-label="社媒图模板">
+      <button type="button" aria-controls="member-template" aria-pressed="true">会员分布</button>
+      <button type="button" aria-controls="attendee-template" aria-pressed="false">参会者分布</button>
     </div>
-    <div class="workspace">
-      <section class="preview" aria-labelledby="preview-heading">
-        <header class="panel-head">
-          <h2 id="preview-heading">实时预览</h2>
-          <span>1:1 正方形</span>
-        </header>
-        <div class="export">
-          <label>海报语言
-            <select id="language">
-              <option value="zh" selected>简体中文</option>
-              <option value="en">English</option>
-            </select>
-          </label>
-          <label>导出尺寸
-            <select id="size">
-              <option value="2048" selected>2048 × 2048 px</option>
-              <option value="2160">2160 × 2160 px</option>
-              <option value="1080">1080 × 1080 px</option>
-            </select>
-          </label>
-          <button class="primary" id="download" type="button" disabled>↓ 下载 PNG</button>
-          <p id="export-status" role="status">正在加载海报素材…</p>
-        </div>
-        <div class="stage">
-          <canvas id="poster" width="1080" height="1080" role="img" aria-label="GLA 会员分布海报，具体数值见数据设置。">GLA 会员分布海报</canvas>
-        </div>
-      </section>
-      <section class="editor" aria-labelledby="editor-heading">
-        <header class="panel-head">
-          <h2 id="editor-heading">数据设置</h2>
-          <button class="quiet" type="reset" form="settings">恢复默认</button>
-        </header>
-        <form id="settings">
-          <label class="title-field">海报标题<input id="headline" maxlength="55" value="GLA会员分布"></label>
-          <fieldset>
-            <legend>地区占比</legend>
-            <div id="regions" class="regions"></div>
-            <p class="total"><span>合计</span><output id="total" aria-label="占比合计">100.00%</output></p>
-            <p id="validation" class="validation" role="status"></p>
-          </fieldset>
-          <fieldset>
-            <legend>底部指标</legend>
-            <div id="metrics" class="metrics"></div>
-          </fieldset>
-        </form>
-      </section>
+    <div id="member-template">
+      <div class="intro">
+        <h1>会员分布社媒图</h1>
+        <p>修改地区占比和底部指标，实时生成可下载的社媒图片。</p>
+      </div>
+      <div class="workspace">
+        <section class="preview" aria-labelledby="preview-heading">
+          <header class="panel-head">
+            <h2 id="preview-heading">实时预览</h2>
+            <span>1:1 正方形</span>
+          </header>
+          <div class="export">
+            <label>海报语言
+              <select id="language">
+                <option value="zh" selected>简体中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label>导出尺寸
+              <select id="size">
+                <option value="2048" selected>2048 × 2048 px</option>
+                <option value="2160">2160 × 2160 px</option>
+                <option value="1080">1080 × 1080 px</option>
+              </select>
+            </label>
+            <button class="primary" id="download" type="button" disabled>↓ 下载 PNG</button>
+            <p id="export-status" role="status">正在加载海报素材…</p>
+          </div>
+          <div class="stage">
+            <canvas id="poster" width="1080" height="1080" role="img" aria-label="GLA 会员分布海报，具体数值见数据设置。">GLA 会员分布海报</canvas>
+          </div>
+        </section>
+        <section class="editor" aria-labelledby="editor-heading">
+          <header class="panel-head">
+            <h2 id="editor-heading">数据设置</h2>
+            <button class="quiet" type="reset" form="settings">恢复默认</button>
+          </header>
+          <form id="settings">
+            <label class="title-field">海报标题<input id="headline" maxlength="55" value="GLA会员分布"></label>
+            <fieldset>
+              <legend>地区占比</legend>
+              <div id="regions" class="regions"></div>
+              <p class="total"><span>合计</span><output id="total" aria-label="占比合计">100.00%</output></p>
+              <p id="validation" class="validation" role="status"></p>
+            </fieldset>
+            <fieldset>
+              <legend>底部指标</legend>
+              <div id="metrics" class="metrics"></div>
+            </fieldset>
+          </form>
+        </section>
+      </div>
+    </div>
+    <div id="attendee-template" hidden>
+      <div class="intro"><h1>参会者分布社媒图</h1><p>第十六届 GLA 全球物流企业大会 · 修改各地区人数，实时计算海报占比。</p></div>
+      <div class="workspace">
+        <section class="preview" aria-labelledby="attendee-preview-title">
+          <header class="panel-head"><h2 id="attendee-preview-title">实时预览</h2><span>1:1 正方形</span></header>
+          <div class="export">
+            <label>海报语言<select id="attendee-language"><option value="zh">简体中文</option><option value="en">English</option></select></label>
+            <label>导出尺寸<select id="attendee-size"><option value="2048" selected>2048 × 2048 px</option><option value="1080">1080 × 1080 px</option></select></label>
+            <button id="attendee-download" class="primary" disabled>↓ 下载 PNG</button>
+            <p id="attendee-export-status" role="status">正在加载海报素材…</p>
+          </div>
+          <div class="stage"><canvas id="attendee-poster" width="2048" height="2048" role="img" aria-label="参会者地区占比，详见地区数据"></canvas></div>
+        </section>
+        <section class="editor" aria-labelledby="attendee-settings-title">
+          <header class="panel-head"><h2 id="attendee-settings-title">地区数据</h2><button class="quiet" type="reset" form="attendee-settings">恢复默认</button></header>
+          <form id="attendee-settings"><fieldset><legend>各地区人数</legend><div id="attendee-regions" class="regions"></div></fieldset>
+            <p id="attendee-validation" class="validation" role="status"></p>
+          </form>
+        </section>
+      </div>
     </div>
     <noscript>此工具需要 JavaScript 来生成 PNG。</noscript>
     <footer>字体使用 <a href="./assets/HarmonyOS-LICENSE.txt">HarmonyOS Sans SC</a></footer>

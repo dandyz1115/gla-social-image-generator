@@ -13,7 +13,7 @@ const regions = [
   ["中亚", "Central Asia", 2, "#c4def9"],
 ];
 
-const get = id => document.getElementById(id);
+const get = id => document.getElementById("attendee-" + id);
 const canvas = get("poster");
 const ctx = canvas.getContext("2d");
 const blue = "#004ea2";
@@ -38,7 +38,7 @@ const fields = regions.map(region => {
 
 function asset(src) {
   const image = new Image();
-  image.src = src;
+  image.src = new URL(src, import.meta.url).href;
   return image;
 }
 
@@ -178,6 +178,8 @@ function draw(values, total, english) {
   ctx.fillRect(0, 0, 1080, 1080);
   ctx.drawImage(logo, 58, 56, 330, 330 * 43.84 / 173.28);
   drawConferenceHeader(english);
+  ctx.save();
+  ctx.translate(0, -22);
   const title = english ? "PARTICIPANTS BY REGIONS" : "参会者分布";
   text(title, 540, 246, 48, "center");
   const halfWidth = ctx.measureText(title).width / 2;
@@ -209,6 +211,7 @@ function draw(values, total, english) {
   });
   labels(items, -1);
   labels(items, 1);
+  ctx.restore();
 
   ctx.save();
   ctx.translate(0, -Math.round(18 * scale) / scale);

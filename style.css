@@ -41,8 +41,8 @@ h2 { font-size: 16px; }
 canvas { display: block; width: min(100%, max(450px, calc(100svh - 160px))); height: auto; background: #ebf5ff; box-shadow: 0 4px 24px #1235571c; }
 .export { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; padding: 13px 20px; }
 .export label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
-#export-status { width: 100%; color: var(--muted); font-size: 12px; }
-#export-status:empty { display: none; }
+.export [role="status"] { width: 100%; color: var(--muted); font-size: 12px; }
+.export [role="status"]:empty { display: none; }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .5; }
@@ -113,3 +113,8 @@ footer a { color: inherit; }
   .masthead-inner { gap: 8px; }
   .tool-nav a { padding-inline: 7px; }
 }
+
+.template-switch { display: inline-flex; gap: 3px; margin-top: 24px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; background: white; }
+.template-switch button { padding: 7px 17px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-weight: 700; }
+.template-switch button[aria-pressed="true"] { background: var(--blue); color: white; }
+.template-switch ~ div > .intro { margin-top: 14px; }
