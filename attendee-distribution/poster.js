@@ -84,12 +84,34 @@ function labels(items, side) {
     }
   }
   const align = side > 0 ? "left" : "right";
-  for (const item of ordered) {
-    const end = 540 + side * 312;
-    const elbow = 540 + side * 255;
-    const stemX = 540 + (item.x - 540) * 1.06;
-    const stemY = 582 + (item.y - 582) * 1.06;
-    line([[item.x, item.y], [stemX, stemY], [elbow, item.labelY], [end, item.labelY]], "#4983c7", 1.5);
+  const end = 540 + side * 312;
+  const routes = ordered.map(item => {
+    const rise = item.labelY - item.y;
+    const run = Math.min(Math.abs(end - item.x) - 30, Math.abs(rise));
+    return { item, rise, run, elbow: item.x + side * run };
+  });
+  function leaderY(route, x) {
+    if (!route.run) return route.item.labelY;
+    const fraction = Math.min(1, side * (x - route.item.x) / route.run);
+    return route.item.y + fraction * route.rise;
+  }
+  // Edited distributions can cluster anywhere. If a diagonal enters the ring
+  // or passes another leader, fan the ordered lines out beyond the outer edge.
+  const needsFan = routes.some((route, i) => {
+    const { item, rise, run } = route;
+    if (Math.abs(item.x - 540) * run + (item.y - 582) * rise < 0) return true;
+    return routes.slice(i + 1).some(lower => {
+      const start = side > 0 ? Math.max(item.x, lower.item.x) : Math.min(item.x, lower.item.x);
+      return [start, route.elbow, lower.elbow].some(x =>
+        side * (x - start) >= 0 && leaderY(route, x) >= leaderY(lower, x));
+    });
+  });
+  for (const { item, elbow } of routes) {
+    const points = needsFan
+      ? [[item.x, item.y], [540 + side * 232, item.y], [540 + side * 282, item.labelY]]
+      : [[item.x, item.y], [elbow, item.labelY]];
+    points.push([end, item.labelY]);
+    line(points, "#4983c7", 1.5);
     text(item.percent, end + side * 7, item.labelY - 1, 25, align);
     text(item.name, end + side * 7, item.labelY + 22, 19, align, 400, "#243c58");
   }
@@ -164,7 +186,7 @@ function draw(values, total, english) {
   }
 
   const items = [];
-  let angle = -106 * Math.PI / 180;
+  let angle = -15 * Math.PI / 180;
   values.forEach((value, i) => {
     if (!value) return;
     const sweep = value / total * 2 * Math.PI;
@@ -181,7 +203,7 @@ function draw(values, total, english) {
       ctx.strokeStyle = "#edf6ff";
       ctx.stroke();
     }
-    items.push({ x: 540 + 227 * Math.cos(middle), y: 582 + 227 * Math.sin(middle),
+    items.push({ x: 540 + 226 * Math.cos(middle), y: 582 + 226 * Math.sin(middle),
       side: Math.cos(middle) < 0 ? -1 : 1, name: fields[i].name.textContent, percent: fields[i].share.textContent });
     angle -= sweep;
   });
