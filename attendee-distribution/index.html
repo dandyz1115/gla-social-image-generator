@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>参会者分布 · 第十六届 GLA 全球物流企业大会</title>
+  <link rel="icon" href="../assets/gla-blue.svg">
+  <link rel="stylesheet" href="../style.css">
+  <script src="poster.js" defer></script>
+</head>
+<body>
+  <header class="masthead"><div class="masthead-inner">
+    <a href="../"><img src="../assets/gla-blue.svg" width="104" height="37" alt="GLA 社媒图生成器首页"></a>
+    <nav class="tool-nav" aria-label="社媒图模板"><a href="../">会员分布</a><a href="./" aria-current="page">参会者分布</a></nav>
+  </div></header>
+  <main>
+    <div class="intro"><h1>参会者分布</h1><p>第十六届 GLA 全球物流企业大会 · 深圳</p></div>
+    <div class="workspace">
+      <section class="preview" aria-labelledby="preview-title">
+        <header class="panel-head"><h2 id="preview-title">实时预览</h2><span>1080 × 1080 px</span></header>
+        <div class="export">
+          <label>海报语言<select id="language"><option value="zh">简体中文</option><option value="en">English</option></select></label>
+          <button id="download" class="primary" disabled>↓ 下载 PNG</button>
+          <p id="export-status" role="status">正在加载海报素材…</p>
+        </div>
+        <div class="stage"><canvas id="poster" width="1080" height="1080" role="img" aria-label="参会者地区占比，详见地区数据"></canvas></div>
+      </section>
+      <section class="editor" aria-labelledby="settings-title">
+        <header class="panel-head"><h2 id="settings-title">地区数据</h2><button class="quiet" type="reset" form="settings">恢复默认</button></header>
+        <form id="settings"><fieldset><legend>各地区人数</legend><div id="regions" class="regions"></div></fieldset>
+          <p id="validation" class="validation" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

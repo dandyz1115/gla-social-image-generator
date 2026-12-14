@@ -1,0 +1,186 @@
+"use strict";
+
+const regions = [
+  ["中东", "Middle East", 185, "#004ea2"],
+  ["东亚", "East Asia", 157, "#195fb0"],
+  ["东南亚", "Southeast Asia", 155, "#2a70c0"],
+  ["南亚", "South Asia", 144, "#3c80cd"],
+  ["欧洲", "Europe", 128, "#5192dc"],
+  ["非洲", "Africa", 61, "#6aa5e9"],
+  ["北美", "North America", 43, "#81b4ef"],
+  ["美洲", "Americas", 23, "#9bc5f4"],
+  ["大洋洲", "Oceania", 16, "#b1d1f7"],
+  ["中亚", "Central Asia", 2, "#c4def9"],
+];
+
+const get = id => document.getElementById(id);
+const canvas = get("poster");
+const ctx = canvas.getContext("2d");
+const blue = "#004ea2";
+const fields = regions.map(region => {
+  const label = document.createElement("label");
+  label.className = "region";
+  const dot = document.createElement("span");
+  dot.className = "swatch";
+  dot.style.background = region[3];
+  const name = document.createElement("span");
+  const controls = document.createElement("span");
+  controls.className = "percent";
+  const input = document.createElement("input");
+  Object.assign(input, { type: "number", min: "0", step: "1", required: true, defaultValue: String(region[2]) });
+  const share = document.createElement("span");
+  share.style.cssText = "width:64px;text-align:right;font-variant-numeric:tabular-nums";
+  controls.append(input, share);
+  label.append(dot, name, controls);
+  get("regions").append(label);
+  return { name, input, share };
+});
+
+function asset(src) {
+  const image = new Image();
+  image.src = src;
+  return image;
+}
+
+const logo = asset("../business-pdfs/previews/shenzhen-logo.svg");
+const codes = { zh: asset("register-zh.png"), en: asset("register-en.png") };
+let ready = false;
+
+function text(value, x, y, size, align = "left", weight = 700, color = blue) {
+  ctx.font = weight + " " + size + "px Harmony, sans-serif";
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.fillText(value, x, y);
+}
+
+function line(points, color = blue, width = 2) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function labels(items, side) {
+  const ordered = items.filter(item => item.side === side).sort((a, b) => a.y - b.y);
+  // Reserve a two-line slot per region, including tightly clustered small slices.
+  let next = 315;
+  for (const item of ordered) {
+    item.labelY = Math.max(next, 582 + (item.y - 582) * 1.19);
+    next = item.labelY + 54;
+  }
+  next = 842;
+  for (const item of ordered.slice().reverse()) {
+    item.labelY = Math.min(next, item.labelY);
+    next = item.labelY - 54;
+  }
+  const align = side > 0 ? "left" : "right";
+  for (const item of ordered) {
+    const end = 540 + side * 312;
+    line([[item.x, item.y], [540 + side * 275, item.labelY], [end, item.labelY]], "#4983c7", 1.5);
+    text(item.percent, end + side * 7, item.labelY - 1, 25, align);
+    text(item.name, end + side * 7, item.labelY + 22, 19, align, 400, "#243c58");
+  }
+}
+
+function draw(values, total, english) {
+  const bg = ctx.createLinearGradient(0, 0, 0, 1080);
+  bg.addColorStop(0, "#d6ebfe");
+  bg.addColorStop(.42, "#f3f9ff");
+  bg.addColorStop(1, "#b9defe");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1080);
+  ctx.drawImage(logo, 58, 56, 330, 330 * 43.84 / 173.28);
+  if (english) {
+    text("The 16th GLA Global", 1020, 79, 34, "right");
+    text("Logistics Conference", 1020, 119, 34, "right");
+  } else {
+    text("第十六届 GLA 全球物流企业大会", 1020, 105, 34, "right");
+  }
+  const title = english ? "PARTICIPANTS BY REGIONS" : "参会者分布";
+  text(title, 540, 246, 48, "center");
+  const halfWidth = ctx.measureText(title).width / 2;
+  for (const side of [-1, 1]) {
+    line([[540 + side * (halfWidth + 20), 230], [540 + side * (halfWidth + 100), 230]], blue, 3);
+  }
+
+  const items = [];
+  let angle = -Math.PI / 3;
+  values.forEach((value, i) => {
+    if (!value) return;
+    const sweep = value / total * 2 * Math.PI;
+    const middle = angle - sweep / 2;
+    ctx.beginPath();
+    ctx.arc(540, 582, 226, angle, angle - sweep, true);
+    ctx.arc(540, 582, 128, angle - sweep, angle);
+    ctx.closePath();
+    ctx.fillStyle = regions[i][3];
+    ctx.fill();
+    // A proportional divider keeps even the smallest slice visible.
+    if (sweep < 2 * Math.PI) {
+      ctx.lineWidth = Math.min(3, sweep * 38);
+      ctx.strokeStyle = "#edf6ff";
+      ctx.stroke();
+    }
+    items.push({ x: 540 + 227 * Math.cos(middle), y: 582 + 227 * Math.sin(middle),
+      side: Math.cos(middle) < 0 ? -1 : 1, name: fields[i].name.textContent, percent: fields[i].share.textContent });
+    angle -= sweep;
+  });
+  labels(items, -1);
+  labels(items, 1);
+
+  ctx.strokeStyle = "#649ace";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(58, 916, 774, 80);
+  line([[415, 927], [415, 985]], "#649ace", 2);
+  text(english ? "6–9 MAY 2027" : "2027年5月6–9日", 237, 967, 29, "center");
+  text(english ? "SHENZHEN · CHINA" : "中国 · 深圳", 624, 967, 29, "center");
+  ctx.fillStyle = "white";
+  ctx.fillRect(882, 874, 140, 153);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(codes[english ? "en" : "zh"], 891, 877, 122, 122);
+  ctx.imageSmoothingEnabled = true;
+  text(english ? "REGISTER" : "立即报名", 952, 1017, 17, "center", 700, "#172638");
+}
+
+function refresh() {
+  const english = get("language").value === "en";
+  const values = fields.map(field => field.input.valueAsNumber);
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const valid = values.every(value => Number.isSafeInteger(value) && value >= 0) && Number.isSafeInteger(total) && total > 0;
+  fields.forEach((field, i) => {
+    field.name.textContent = regions[i][english ? 1 : 0];
+    field.input.setAttribute("aria-label", field.name.textContent + " 人数");
+    field.share.textContent = valid ? (values[i] / total * 100).toFixed(2) + "%" : "—";
+  });
+  get("validation").textContent = valid ? "" : "请输入有效的非负整数，至少一个地区的人数须大于零。";
+  get("download").disabled = !ready || !valid;
+  if (ready) draw(valid ? values : [], total, english);
+}
+
+get("settings").addEventListener("input", refresh);
+get("settings").addEventListener("reset", () => requestAnimationFrame(refresh));
+get("settings").addEventListener("submit", event => event.preventDefault());
+get("language").addEventListener("change", refresh);
+get("download").addEventListener("click", () => {
+  const name = "GLA-16-Attendee-Distribution-" + get("language").value + "-1080.png";
+  canvas.toBlob(blob => {
+    if (!blob) {
+      get("export-status").textContent = "导出失败，请重试。";
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    get("export-status").textContent = "已生成 1080 × 1080 px PNG。";
+  }, "image/png");
+});
+
+refresh();
+Promise.all([logo.decode(), codes.zh.decode(), codes.en.decode(), document.fonts.load("700 24px Harmony"), document.fonts.load("400 24px Harmony")])
+  .then(() => { ready = true; get("export-status").textContent = ""; refresh(); })
+  .catch(() => { get("export-status").textContent = "海报素材加载失败，请刷新重试。"; });
