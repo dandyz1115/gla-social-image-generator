@@ -54,9 +54,17 @@ let ready = false;
 let exporting = false;
 let frame;
 
+const labelDrafts = {};
+function labelInput(name, description) {
+  const input = document.createElement("input");
+  Object.assign(input, { type: "text", required: true, maxLength: 40, defaultValue: name });
+  input.setAttribute("aria-label", description);
+  return input;
+}
+
 const regionFields = regions.map(([, value, color], index) => {
   const name = editions[edition].regionNames[index];
-  const label = document.createElement("label");
+  const label = document.createElement("div");
   label.className = "region";
   const swatch = document.createElement("span");
   swatch.className = "swatch";
@@ -68,7 +76,8 @@ const regionFields = regions.map(([, value, color], index) => {
   Object.assign(input, { type: "number", min: "0", max: "100", step: ".01", required: true, defaultValue: value.toFixed(2) });
   input.setAttribute("aria-label", name + " 占比（%）");
   percent.append(input, "%");
-  const caption = document.createTextNode(name);
+  const caption = labelInput(name, "地区名称 " + (index + 1));
+  caption.style.cssText = "flex:1;width:0;min-height:30px";
   label.append(swatch, caption, percent);
   byId("regions").append(label);
   return { input, caption };
@@ -76,11 +85,12 @@ const regionFields = regions.map(([, value, color], index) => {
 
 const metricFields = metrics.map(([, value], index) => {
   const name = editions[edition].metricNames[index];
-  const label = document.createElement("label");
+  const label = document.createElement("div");
   label.className = "metric";
   const input = document.createElement("input");
   Object.assign(input, { type: "text", maxLength: 14, defaultValue: value });
-  const caption = document.createTextNode(name);
+  const caption = labelInput(name, "指标名称 " + (index + 1));
+  input.setAttribute("aria-label", "指标值 " + (index + 1));
   label.append(caption, input);
   byId("metrics").append(label);
   return { input, caption };
@@ -98,6 +108,8 @@ function readSettings() {
     error = "每个地区请输入 0–100 之间的数值，最多两位小数。";
   } else if (sum !== 10000) {
     error = "请将地区占比合计调整为 100.00% 后下载。";
+  } else if ([...regionFields, ...metricFields].some(field => !field.caption.value.trim())) {
+    error = "请填写全部地区名称和指标名称。";
   } else if (!title || figures.some((value) => !value)) {
     error = "请填写海报标题和全部底部指标。";
   }
@@ -175,7 +187,7 @@ function drawPoster(canvas, data) {
 
   data.values.forEach((value, index) => {
     if (value === 0) return;
-    const name = localized.regionNames[index];
+    const name = regionFields[index].caption.value.trim();
     const color = regions[index][2];
     const span = value / (data.sum / 100) * 2 * Math.PI;
     const end = start + span;
@@ -217,14 +229,14 @@ function drawPoster(canvas, data) {
     for (const { name, value, anchor, elbow, y: labelY } of column) {
       const align = side < 0 ? "right" : "left";
       ctx.font = "700 20px MemberPoster, sans-serif";
-      const labelWidth = Math.max(ctx.measureText(name).width, 90);
+      const labelWidth = Math.min(193, Math.max(ctx.measureText(name).width, 90));
       const edge = side < 0 ? 39 + labelWidth : 1041 - labelWidth;
       const textX = side < 0 ? Math.max(edge, elbow[0] - 94) : Math.min(edge, elbow[0] + 94);
       const endX = textX - side * 6;
       const bendX = side < 0 ? Math.max(endX, elbow[0]) : Math.min(endX, elbow[0]);
       line([anchor, [bendX, labelY], [endX, labelY]], "#498cda", 1.8);
       text(value.toFixed(2) + "%", textX, labelY - 3, 27, blue, { weight: 700, align });
-      text(name, textX, labelY + 24, 20, "#28364a", { weight: 700, align });
+      text(name, textX, labelY + 24, 20, "#28364a", { weight: 700, align, width: 193 });
     }
   }
 
@@ -233,8 +245,8 @@ function drawPoster(canvas, data) {
   ctx.strokeRect(50.5, 944.5, 979, 85);
   let left = 50;
   localized.metricWidths.forEach((width, index) => {
-    const label = localized.metricNames[index];
-    const figure = formatMetric(data.figures[index], chinese && index === 3);
+    const label = metricFields[index].caption.value.trim();
+    const figure = formatMetric(data.figures[index], chinese && index === 3 && label === localized.metricNames[index]);
     if (index > 0) line([[left, 954], [left, 1020]], blue, 1);
     const center = left + width / 2;
     text(figure, center, 980, 28, blue, { weight: 700, align: "center", width: width - 24 });
@@ -257,6 +269,7 @@ function queueRefresh() {
 }
 
 language.addEventListener("change", () => {
+  labelDrafts[edition] = [...regionFields, ...metricFields].map(field => field.caption.value);
   titles[edition] = headline.value;
   edition = language.value;
   const localized = editions[edition];
@@ -264,11 +277,13 @@ language.addEventListener("change", () => {
   headline.value = titles[edition];
   regionFields.forEach(({ caption, input }, index) => {
     const name = localized.regionNames[index];
-    caption.data = name;
+    caption.defaultValue = name;
+    caption.value = labelDrafts[edition]?.[index] ?? name;
     input.setAttribute("aria-label", name + " 占比（%）");
   });
   metricFields.forEach(({ caption }, index) => {
-    caption.data = localized.metricNames[index];
+    caption.defaultValue = localized.metricNames[index];
+    caption.value = labelDrafts[edition]?.[regionFields.length + index] ?? caption.defaultValue;
   });
   if (ready && !exporting) exportStatus.textContent = "";
   queueRefresh();
@@ -280,7 +295,10 @@ form.addEventListener("input", () => {
 });
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("reset", () => {
-  for (const [key, item] of Object.entries(editions)) titles[key] = item.title;
+  for (const [key, item] of Object.entries(editions)) {
+    titles[key] = item.title;
+    delete labelDrafts[key];
+  }
   if (ready && !exporting) exportStatus.textContent = "";
   queueRefresh();
 });
