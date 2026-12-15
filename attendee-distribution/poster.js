@@ -1,3 +1,4 @@
+import { metrics } from "./metrics.js";
 import { loadImage, loadFont } from "../poster-assets.js";
 import { regions } from "./regions.js?v=north-america";
 
@@ -34,6 +35,43 @@ const fields = regions.map((region, i) => {
   get("regions").append(row);
   return { name, input };
 });
+
+const metricNames = { zh: metrics.map(m => m[1]), en: metrics.map(m => m[2]) };
+const metricFields = metrics.map(([value], i) => {
+  const row = document.createElement("div");
+  row.className = "metric";
+  const name = document.createElement("input");
+  Object.assign(name, { type: "text", required: true, maxLength: 40, value: metricNames[language][i] });
+  name.setAttribute("aria-label", "指标名称 " + (i + 1));
+  const figure = document.createElement("input");
+  Object.assign(figure, { type: "text", required: true, maxLength: 24, defaultValue: value });
+  figure.setAttribute("aria-label", "指标值 " + (i + 1));
+  row.append(name, figure);
+  get("metrics").append(row);
+  return { name, figure };
+});
+
+// Preserve the approved lettering until a field changes. Repaint only that
+// field's portion of the original cell, retaining its lines and padding.
+function drawMetricEdits(background, scale) {
+  let left = 58;
+  const offset = -Math.round(18 * scale) / scale;
+  metricFields.forEach(({ name, figure }, i) => {
+    const [value, zh, en, width] = metrics[i];
+    function update(input, original, top, height, baseline, fontSize) {
+      if (input.value.trim() === original) return;
+      ctx.fillStyle = background;
+      ctx.fillRect(left + 2, top + offset, width - 4, height);
+      ctx.textAlign = "center";
+      ctx.fillStyle = blue;
+      ctx.font = '700 ' + fontSize + 'px PosterNumbers, "HarmonyOS Sans SC", system-ui, sans-serif';
+      ctx.fillText(input.value.trim(), left + width / 2, baseline + offset, width - 12);
+    }
+    update(figure, value, 918, 40, 952, 31);
+    update(name, language === "en" ? en : zh, 958, 36, 979, 19);
+    left += width;
+  });
+}
 
 // Approved counterclockwise order, starting with the Middle East at the top.
 const chartOrder = [0, 4, 2, 6, 7, 3, 5, 8, 9, 1];
@@ -145,6 +183,7 @@ function draw(values, total, english) {
   if (art) {
     paintArtwork(0, 0, 1080, 265);
     paintArtwork(0, 850, 1080, 230);
+    drawMetricEdits(bg, scale);
   } else {
     text(english ? "PARTICIPANTS BY REGIONS" : "参会者分布", 540, 224, 48, "center");
   }
@@ -189,10 +228,13 @@ function refresh() {
     names[language][i] = field.name.value;
     field.input.setAttribute("aria-label", (field.name.value || "地区 " + (i + 1)) + "占比");
   });
+  metricFields.forEach((field, i) => { metricNames[language][i] = field.name.value; });
+  const metricsValid = metricFields.every(field => field.name.value.trim() && field.figure.value.trim());
   get("total").value = numeric ? (total / 100).toFixed(2) + "%" : "—";
   get("validation").textContent = !numeric ? "占比须为 0–100，最多两位小数。" :
-    total !== 10000 ? "请将占比合计调整至 100.00% 后下载。" : !named ? "请填写全部地区名称。" : "";
-  get("download").disabled = !ready || !numeric || total !== 10000 || !named;
+    total !== 10000 ? "请将占比合计调整至 100.00% 后下载。" : !named ? "请填写全部地区名称。" :
+    !metricsValid ? "请填写全部底部指标名称和数值。" : "";
+  get("download").disabled = !ready || !numeric || total !== 10000 || !named || !metricsValid;
   draw(numeric && total > 0 ? values : [], total, english);
 }
 
@@ -200,8 +242,11 @@ get("settings").addEventListener("input", refresh);
 get("settings").addEventListener("reset", () => {
   names.zh = regions.map(r => r[0]);
   names.en = regions.map(r => r[1]);
+  metricNames.zh = metrics.map(m => m[1]);
+  metricNames.en = metrics.map(m => m[2]);
   requestAnimationFrame(() => {
     fields.forEach((field, i) => { field.name.value = names[language][i]; });
+    metricFields.forEach((field, i) => { field.name.value = metricNames[language][i]; });
     refresh();
   });
 });
@@ -228,6 +273,7 @@ get("download").addEventListener("click", () => {
 export async function prepare(signal) {
   language = get("language").value;
   fields.forEach((field, i) => { field.name.value = names[language][i]; });
+  metricFields.forEach((field, i) => { field.name.value = metricNames[language][i]; });
   ready = false;
   art = null;
   const size = Number(get("size").value);
