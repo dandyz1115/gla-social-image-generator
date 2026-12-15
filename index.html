@@ -6,8 +6,8 @@
   <meta name="description" content="在线生成并下载 GLA 会员分布和大会参会者分布社媒图。">
   <title>GLA 社媒图生成器</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=preview-fonts">
-  <script defer src="./template-switch.js?v=fast-preview"></script>
+  <link rel="stylesheet" href="./style.css?v=region-position">
+  <script defer src="./template-switch.js?v=region-position"></script>
   <link rel="stylesheet" href="./events/events.css?v=8">
   <script src="./events/countdown.js?v=6" defer></script>
 </head>
@@ -111,6 +111,16 @@
             <button class="quiet retry-load" type="button" hidden>重新加载</button>
             <p id="attendee-export-status" role="status">正在加载海报素材…</p>
           </div>
+          <details id="attendee-position" class="position-editor">
+            <summary>调整地区位置</summary>
+            <p>拖动扇区或标签到另一地区，也可以依次点选两个地区交换位置。</p>
+            <div id="attendee-position-choices" aria-label="选择要交换的地区"></div>
+            <div class="position-actions">
+              <span id="attendee-position-status" role="status" aria-live="polite"></span>
+              <button id="attendee-position-middle-east" type="button" class="quiet">中东置顶 · 欧洲左上</button>
+              <button id="attendee-position-reset" type="button" class="quiet">恢复默认位置</button>
+            </div>
+          </details>
           <div class="stage"><canvas id="attendee-poster" width="2048" height="2048" role="img" aria-label="参会者地区占比，详见地区数据"></canvas></div>
         </section>
         <section class="editor" aria-labelledby="attendee-settings-title">

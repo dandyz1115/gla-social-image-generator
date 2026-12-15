@@ -121,3 +121,15 @@ footer a { color: inherit; }
 
 /* Keep the homepage controls independent of the downloadable poster fonts. */
 :root.poster-tool { font-family: "HarmonyOS Sans SC", system-ui, sans-serif; }
+
+.position-editor { padding: 0 20px 12px; }
+.position-editor summary { width: fit-content; color: var(--blue); cursor: pointer; font-weight: 700; }
+.position-editor p, .position-actions { margin-top: 8px; color: var(--muted); font-size: 13px; }
+#attendee-position-choices { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+#attendee-position-choices button { border: 1px solid var(--line); border-radius: 5px; padding: 6px 10px; background: white; }
+#attendee-position-choices button[aria-pressed="true"] { background: var(--blue); color: white; }
+.position-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.position-actions [role="status"] { flex-basis: 100%; }
+.position-actions [role="status"]:empty { display: none; }
+.position-editor[open] + .stage canvas { cursor: grab; touch-action: none; }
+.position-editor[open] + .stage canvas:active { cursor: grabbing; }

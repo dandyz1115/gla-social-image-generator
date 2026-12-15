@@ -2,7 +2,7 @@
   document.documentElement.setAttribute("data-templates-ready", "");
   const buttons = [...document.querySelectorAll(".template-switch button")];
   const modules = {};
-  const sources = { member: "./app.js?v=lazy-1", attendee: "./attendee-distribution/poster.js?v=artwork-1" };
+  const sources = { member: "./app.js?v=lazy-1", attendee: "./attendee-distribution/poster.js?v=region-position" };
   let active, request;
   let retryNumber = 0;
 
@@ -12,7 +12,7 @@
     request = controller;
     const key = active;
     const panel = document.getElementById(key + "-template");
-    const status = panel.querySelector('[role="status"]');
+    const status = panel.querySelector('.export [role="status"]');
     const again = panel.querySelector(".retry-load");
     again.hidden = true;
     panel.querySelector(".primary").disabled = true;
