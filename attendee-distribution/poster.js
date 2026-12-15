@@ -1,5 +1,5 @@
 import { loadImage, loadFont } from "../poster-assets.js";
-import { regions } from "./regions.js";
+import { regions } from "./regions.js?v=south-america";
 
 const get = id => document.getElementById("attendee-" + id);
 const canvas = get("poster");
@@ -299,7 +299,7 @@ export async function prepare(signal) {
   refresh();
   const lang = get("language").value;
   const [image] = await Promise.all([
-    loadImage(new URL(`artwork/${lang}-${size}.webp`, import.meta.url), signal),
+    loadImage(new URL(`artwork/${lang}-${size}.webp?v=south-america`, import.meta.url), signal),
     loadFont("harmony-latin-bold.ttf", "PosterNumbers", 700, signal),
   ]);
   signal.throwIfAborted();
