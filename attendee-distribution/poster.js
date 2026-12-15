@@ -263,7 +263,13 @@ function drawRegistration(english, bottom) {
   ctx.fillRect(left, top, size, size + 16);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(code, left, top, size, size);
-  text(english ? "REGISTER" : "立即报名", left + size / 2, top + size + 10, 16, "center", 700, "#172638");
+  const caption = english ? "REGISTER" : "立即报名";
+  ctx.font = "700 16px Harmony, sans-serif";
+  const ink = ctx.measureText(caption);
+  const lastModuleEdge = top + size - 4 * size / modules;
+  const cardBottom = top + size + 16;
+  const baseline = (lastModuleEdge + cardBottom + ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2;
+  text(caption, left + size / 2, baseline, 16, "center", 700, "#172638");
   ctx.restore();
 }
 
