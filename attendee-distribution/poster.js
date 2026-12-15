@@ -4,6 +4,7 @@ import { regions } from "./regions.js?v=south-america";
 const get = id => document.getElementById("attendee-" + id);
 const canvas = get("poster");
 const ctx = canvas.getContext("2d");
+const chartOffsetY = -32;
 const blue = "#004ea2";
 const fields = regions.map(region => {
   const label = document.createElement("label");
@@ -74,7 +75,7 @@ function resetPositions() {
 function regionAt(event) {
   const rect = canvas.getBoundingClientRect();
   const x = (event.clientX - rect.left) * 1080 / rect.width;
-  const y = (event.clientY - rect.top) * 1080 / rect.height + 22;
+  const y = (event.clientY - rect.top) * 1080 / rect.height - chartOffsetY;
   for (const item of hitAreas) {
     if (x >= item.labelLeft && x <= item.labelRight && y >= item.labelY - 25 && y <= item.labelY + 26) return item.index;
   }
@@ -221,7 +222,7 @@ function draw(values, total, english) {
     text(english ? "PARTICIPANTS BY REGIONS" : "参会者分布", 540, 224, 48, "center");
   }
   ctx.save();
-  ctx.translate(0, -22);
+  ctx.translate(0, chartOffsetY);
   const items = [];
   let angle = startDegrees * Math.PI / 180;
   order.forEach(i => {
