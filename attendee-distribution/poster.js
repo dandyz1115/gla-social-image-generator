@@ -6,23 +6,33 @@ const canvas = get("poster");
 const ctx = canvas.getContext("2d");
 const chartOffsetY = -32;
 const blue = "#004ea2";
-const fields = regions.map(region => {
-  const label = document.createElement("label");
-  label.className = "region";
+// Largest remainders keep the published two-decimal shares at exactly 100%.
+const countTotal = regions.reduce((sum, region) => sum + region[2], 0);
+const units = regions.map(region => Math.floor(region[2] * 10000 / countTotal));
+const remainderOrder = regions.map((region, i) => ({ i, remainder: region[2] * 10000 % countTotal }))
+  .sort((a, b) => b.remainder - a.remainder);
+for (const { i } of remainderOrder.slice(0, 10000 - units.reduce((a, b) => a + b, 0))) units[i]++;
+
+let language = get("language").value;
+const names = { zh: regions.map(r => r[0]), en: regions.map(r => r[1]) };
+const fields = regions.map((region, i) => {
+  const row = document.createElement("div");
+  row.className = "region";
   const dot = document.createElement("span");
   dot.className = "swatch";
-  dot.style.background = region[3];
-  const name = document.createElement("span");
+  dot.style.backgroundColor = region[3];
+  const name = document.createElement("input");
+  Object.assign(name, { type: "text", required: true, maxLength: 40, value: names[language][i] });
+  name.style.cssText = "flex:1;width:0;min-height:30px";
+  name.setAttribute("aria-label", "地区名称 " + (i + 1));
   const controls = document.createElement("span");
   controls.className = "percent";
   const input = document.createElement("input");
-  Object.assign(input, { type: "number", min: "0", step: "1", required: true, defaultValue: String(region[2]) });
-  const share = document.createElement("span");
-  share.style.cssText = "width:64px;text-align:right;font-variant-numeric:tabular-nums";
-  controls.append(input, share);
-  label.append(dot, name, controls);
-  get("regions").append(label);
-  return { name, input, share };
+  Object.assign(input, { type: "number", min: "0", max: "100", step: "0.01", required: true, defaultValue: (units[i] / 100).toFixed(2) });
+  controls.append(input, "%");
+  row.append(dot, name, controls);
+  get("regions").append(row);
+  return { name, input };
 });
 
 // Approved counterclockwise order, starting with the Middle East at the top.
@@ -98,13 +108,16 @@ function labels(items, side) {
     points.push([end, item.labelY]);
     line(points, "#4983c7", 1.5);
     text(item.percent, end + side * 7, item.labelY - 1, 25, align);
-    if (art) {
+    if (art && item.name === regions[item.index][language === "en" ? 1 : 0]) {
       const x = side > 0 ? 0 : 220;
       const baseline = 330 + item.index * 40;
       paintArtwork(x, baseline - 25, 180, 35,
         end + side * 7 - (side > 0 ? 10 : 170), item.labelY + 22 - 25);
     } else {
-      text(item.name, end + side * 7, item.labelY + 22, 19, align, 400, "#243c58");
+      ctx.font = '400 19px "HarmonyOS Sans SC", system-ui, sans-serif';
+      ctx.fillStyle = "#243c58";
+      ctx.textAlign = align;
+      ctx.fillText(item.name, end + side * 7, item.labelY + 22, 197);
     }
   }
 }
@@ -157,7 +170,7 @@ function draw(values, total, english) {
       ctx.stroke();
     }
     items.push({ index: i, x: 540 + 226 * Math.cos(middle), y: 582 + 226 * Math.sin(middle),
-      side: Math.cos(middle) < 0 ? -1 : 1, name: fields[i].name.textContent, percent: fields[i].share.textContent });
+      side: Math.cos(middle) < 0 ? -1 : 1, name: fields[i].name.value.trim(), percent: (value / 100).toFixed(2) + "%" });
     angle -= sweep;
   });
   labels(items, -1);
@@ -168,21 +181,30 @@ function draw(values, total, english) {
 
 function refresh() {
   const english = get("language").value === "en";
-  const values = fields.map(field => field.input.valueAsNumber);
+  const numeric = fields.every(field => field.input.validity.valid);
+  const values = fields.map(field => Math.round(field.input.valueAsNumber * 100));
   const total = values.reduce((sum, value) => sum + value, 0);
-  const valid = values.every(value => Number.isSafeInteger(value) && value >= 0) && Number.isSafeInteger(total) && total > 0;
+  const named = fields.every(field => field.name.value.trim());
   fields.forEach((field, i) => {
-    field.name.textContent = regions[i][english ? 1 : 0];
-    field.input.setAttribute("aria-label", field.name.textContent + " 人数");
-    field.share.textContent = valid ? (values[i] / total * 100).toFixed(2) + "%" : "—";
+    names[language][i] = field.name.value;
+    field.input.setAttribute("aria-label", (field.name.value || "地区 " + (i + 1)) + "占比");
   });
-  get("validation").textContent = valid ? "" : "请输入有效的非负整数，至少一个地区的人数须大于零。";
-  get("download").disabled = !ready || !valid;
-  draw(valid ? values : [], total, english);
+  get("total").value = numeric ? (total / 100).toFixed(2) + "%" : "—";
+  get("validation").textContent = !numeric ? "占比须为 0–100，最多两位小数。" :
+    total !== 10000 ? "请将占比合计调整至 100.00% 后下载。" : !named ? "请填写全部地区名称。" : "";
+  get("download").disabled = !ready || !numeric || total !== 10000 || !named;
+  draw(numeric && total > 0 ? values : [], total, english);
 }
 
 get("settings").addEventListener("input", refresh);
-get("settings").addEventListener("reset", () => requestAnimationFrame(refresh));
+get("settings").addEventListener("reset", () => {
+  names.zh = regions.map(r => r[0]);
+  names.en = regions.map(r => r[1]);
+  requestAnimationFrame(() => {
+    fields.forEach((field, i) => { field.name.value = names[language][i]; });
+    refresh();
+  });
+});
 get("settings").addEventListener("submit", event => event.preventDefault());
 get("download").addEventListener("click", () => {
   const size = canvas.width;
@@ -204,6 +226,8 @@ get("download").addEventListener("click", () => {
 });
 
 export async function prepare(signal) {
+  language = get("language").value;
+  fields.forEach((field, i) => { field.name.value = names[language][i]; });
   ready = false;
   art = null;
   const size = Number(get("size").value);

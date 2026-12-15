@@ -7,7 +7,7 @@
   <title>GLA 社媒图生成器</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=fixed-layout">
-  <script defer src="./template-switch.js?v=north-america"></script>
+  <script defer src="./template-switch.js?v=edit-shares"></script>
   <link rel="stylesheet" href="./events/events.css?v=8">
   <script src="./events/countdown.js?v=6" defer></script>
 </head>
@@ -100,7 +100,7 @@
       </div>
     </div>
     <div id="attendee-template" hidden>
-      <div class="intro"><h1>参会者分布社媒图</h1><p>第十六届 GLA 全球物流企业大会 · 修改各地区人数，实时计算海报占比。</p></div>
+      <div class="intro"><h1>参会者分布社媒图</h1><p>第十六届 GLA 全球物流企业大会 · 可修改地区名称与占比，合计须为 100%。</p></div>
       <div class="workspace">
         <section class="preview" aria-labelledby="attendee-preview-title">
           <header class="panel-head"><h2 id="attendee-preview-title">实时预览</h2><span>1:1 正方形</span></header>
@@ -115,7 +115,8 @@
         </section>
         <section class="editor" aria-labelledby="attendee-settings-title">
           <header class="panel-head"><h2 id="attendee-settings-title">地区数据</h2><button class="quiet" type="reset" form="attendee-settings">恢复默认</button></header>
-          <form id="attendee-settings"><fieldset><legend>各地区人数</legend><div id="attendee-regions" class="regions"></div></fieldset>
+          <form id="attendee-settings"><fieldset><legend>地区名称与占比</legend><div id="attendee-regions" class="regions"></div></fieldset>
+            <p class="total"><span>合计</span><output id="attendee-total">100.00%</output></p>
             <p id="attendee-validation" class="validation" role="status"></p>
           </form>
         </section>
