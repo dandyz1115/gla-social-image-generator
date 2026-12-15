@@ -2,7 +2,7 @@
   document.documentElement.setAttribute("data-templates-ready", "");
   const buttons = [...document.querySelectorAll(".template-switch button")];
   const modules = {};
-  const sources = { member: "./app.js?v=grouped-metrics", attendee: "./attendee-distribution/poster.js?v=grouped-metrics" };
+  const sources = { member: "./app.js?v=member-art", attendee: "./attendee-distribution/poster.js?v=grouped-metrics" };
   let active, request;
   let retryNumber = 0;
 
@@ -18,9 +18,9 @@
     panel.querySelector(".primary").disabled = true;
     status.textContent = "正在加载预览…";
     const slow = setTimeout(() => {
-      status.textContent = key === "member" ? "正在加载会员海报字体，完成后即可下载。" : "网络较慢，正在加载高清图稿…";
+      status.textContent = "网络较慢，正在加载高清图稿…";
     }, 2500);
-    const timeout = setTimeout(() => controller.abort("timeout"), key === "member" ? 150000 : 30000);
+    const timeout = setTimeout(() => controller.abort("timeout"), 30000);
     const failed = () => {
       if (request !== controller) return;
       panel.querySelector(".primary").disabled = true;
@@ -69,7 +69,7 @@
     panel.querySelector(".retry-load").onclick = null;
     panel.querySelector(".retry-load").addEventListener("click", () => load(true));
     panel.addEventListener("change", event => {
-      if (event.target.matches("select") && (key === "attendee" || event.target.id === "language")) load();
+      if (event.target.matches("select")) load();
     });
     button.addEventListener("click", () => {
       select(key);

@@ -6,8 +6,8 @@
   <meta name="description" content="在线生成并下载 GLA 会员分布和大会参会者分布社媒图。">
   <title>GLA 社媒图生成器</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=fixed-layout">
-  <script defer src="./template-switch.js?v=grouped-metrics"></script>
+  <link rel="stylesheet" href="./style.css?v=member-art">
+  <script defer src="./template-switch.js?v=member-art"></script>
   <link rel="stylesheet" href="./events/events.css?v=8">
   <script src="./events/countdown.js?v=6" defer></script>
 </head>
@@ -75,6 +75,14 @@
             <p id="export-status" role="status">正在加载海报素材…</p>
           </div>
           <div class="stage">
+            <img id="member-placeholder" alt="GLA 会员分布默认海报" width="1080" height="1080" hidden>
+            <script>
+              if (new URLSearchParams(location.search).get("template") !== "attendee") {
+                const image = document.getElementById("member-placeholder");
+                image.src = "./assets/member/zh-1080.webp";
+                image.hidden = false;
+              }
+            </script>
             <canvas id="poster" width="1080" height="1080" role="img" aria-label="GLA 会员分布海报，具体数值见数据设置。">GLA 会员分布海报</canvas>
           </div>
         </section>
@@ -124,7 +132,7 @@
       </div>
     </div>
     <noscript>此工具需要 JavaScript 来生成 PNG。</noscript>
-    <footer>字体使用 <a href="./assets/HarmonyOS-LICENSE.txt">HarmonyOS Sans SC</a></footer>
+    <footer>字体使用 <a href="./assets/HarmonyOS-LICENSE.txt">HarmonyOS Sans SC</a> · 会员编辑字体使用 <a href="./assets/member/NOTICE.txt">思源黑体 CN 子集</a></footer>
   </main>
   <script>
     // Also offer recovery if the entry script itself never arrives.

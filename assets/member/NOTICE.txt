@@ -1,0 +1,3 @@
+Member poster editing fonts are subsets of Source Han Sans CN 1.000,
+Copyright 2014 Adobe Systems Incorporated, licensed under Apache 2.0.
+The Regular and Bold originals have been subset for these poster templates.

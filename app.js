@@ -23,7 +23,6 @@ const metrics = [
 const editions = {
   en: {
     title: "GLA MEMBERS DISTRIBUTION",
-    logo: "./assets/gla-white.svg",
     regionNames: regions.map(([name]) => name),
     metricNames: metrics.map(([name]) => name),
     metricWidths: metrics.map(([, , width]) => width),
@@ -31,7 +30,6 @@ const editions = {
   },
   zh: {
     title: "GLA会员分布",
-    logo: "./assets/gla-zh-white.svg",
     regionNames: ["非洲", "欧洲", "南美", "中东", "北美", "南亚", "东南亚", "中亚", "东亚", "大洋洲"],
     metricNames: ["覆盖国家数量", "全球会员数量", "国际港口覆盖", "成功举办大会"],
     metricWidths: [245, 245, 245, 244],
@@ -48,9 +46,11 @@ const headline = byId("headline");
 const language = byId("language");
 let edition = language.value;
 const titles = Object.fromEntries(Object.entries(editions).map(([key, item]) => [key, item.title]));
-const logos = {};
+const placeholder = byId("member-placeholder");
+let artwork;
 const blue = "#004ea2";
 const paper = "#ebf5ff";
+const fontFamily = "MemberPoster, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif";
 let ready = false;
 let exporting = false;
 let frame;
@@ -129,13 +129,11 @@ function drawPoster(canvas, data) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, 1080, 1080);
-  ctx.fillStyle = blue;
-  ctx.fillRect(0, 0, 1080, 173);
 
   function text(value, x, y, size, color, { weight = 400, align = "left", width = 1000 } = {}) {
     ctx.fillStyle = color;
     ctx.textAlign = align;
-    const font = (pixels) => weight + " " + pixels + "px MemberPoster, sans-serif";
+    const font = (pixels) => weight + " " + pixels + "px " + fontFamily;
     ctx.font = font(size);
     const measured = ctx.measureText(value).width;
     if (measured > width) ctx.font = font(size * width / measured);
@@ -154,27 +152,23 @@ function drawPoster(canvas, data) {
 
   const localized = editions[data.edition];
   const chinese = data.edition === "zh";
-  const logo = logos[data.edition];
-  const logoWidth = chinese ? 204 : 237;
-  if (logo) {
-    const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth;
-    ctx.drawImage(logo, 50, (173 - logoHeight) / 2, logoWidth, logoHeight);
+  // Keep unchanged sections pixel-identical to the approved native-size artwork.
+  function original(left, top, right, bottom) {
+    const [x, y, r, b] = [left, top, right, bottom].map(value => Math.round(value * scale));
+    ctx.save();
+    ctx.resetTransform();
+    ctx.drawImage(artwork, x, y, r - x, b - y, x, y, r - x, b - y);
+    ctx.restore();
   }
-  const right = { align: "right", weight: 700 };
-  if (chinese) {
-    text("共筑一个更加美好的物流世界", 1030, 81, 24, "white", right);
-    text("www.glafamily.com", 1030, 110, 18, "white", { align: "right" });
-  } else {
-    text("TO CREATE A BETTER WORLD", 1030, 73, 20, "white", right);
-    text("FOR GLOBAL LOGISTICS", 1030, 96, 20, "white", right);
-    text("www.glafamily.com", 1030, 123, 18, "white", { align: "right" });
-  }
+  original(0, 0, 1080, 173);
 
   const titleWidth = text(data.title, 540, 261, 50, blue, { weight: 700, align: "center", width: 744 });
   const titleEdge = titleWidth / 2 + 22;
   const ruleLength = Math.min(88, 468 - titleEdge);
   line([[540 - titleEdge - ruleLength, 244], [540 - titleEdge, 244]], blue, 2.5);
   line([[540 + titleEdge, 244], [540 + titleEdge + ruleLength, 244]], blue, 2.5);
+
+  if (data.title === localized.title) original(0, 173, 1080, 295);
 
   const cx = 540;
   const cy = 599;
@@ -227,7 +221,7 @@ function drawPoster(canvas, data) {
     }
     for (const { name, value, anchor, elbow, y: labelY } of column) {
       const align = side < 0 ? "right" : "left";
-      ctx.font = "700 20px MemberPoster, sans-serif";
+      ctx.font = "700 20px " + fontFamily;
       const labelWidth = Math.min(193, Math.max(ctx.measureText(name).width, 90));
       const edge = side < 0 ? 39 + labelWidth : 1041 - labelWidth;
       const textX = side < 0 ? Math.max(edge, elbow[0] - 94) : Math.min(edge, elbow[0] + 94);
@@ -237,6 +231,11 @@ function drawPoster(canvas, data) {
       text(value.toFixed(2) + "%", textX, labelY - 3, 27, blue, { weight: 700, align });
       text(name, textX, labelY + 24, 20, "#28364a", { weight: 700, align, width: 193 });
     }
+  }
+
+  if (regions.every(([, value], i) => data.values[i] === value &&
+      regionFields[i].caption.value.trim() === localized.regionNames[i])) {
+    original(0, 295, 1080, 925);
   }
 
   ctx.strokeStyle = blue;
@@ -250,6 +249,9 @@ function drawPoster(canvas, data) {
     const center = left + width / 2;
     text(figure, center, 980, 28, blue, { weight: 700, align: "center", width: width - 24 });
     text(label, center, 1013, 25, blue, { align: "center", width: width - 24 });
+    if (label === localized.metricNames[index] && data.figures[index] === metrics[index][1]) {
+      original(left, 944, left + width, 1030);
+    }
     left += width;
   });
 }
@@ -259,7 +261,18 @@ function refresh() {
   byId("total").value = (data.sum / 100).toFixed(2) + "%";
   byId("validation").textContent = data.error;
   download.disabled = !ready || exporting || Boolean(data.error);
-  drawPoster(preview, data);
+  if (!ready) return;
+  const isDefault = data.title === editions[edition].title &&
+    [...regionFields, ...metricFields].every(({ caption, input }) =>
+      caption.value === caption.defaultValue && input.value === input.defaultValue);
+  if (isDefault) {
+    const ctx = preview.getContext("2d");
+    ctx.resetTransform();
+    ctx.drawImage(artwork, 0, 0);
+  } else {
+    drawPoster(preview, data);
+  }
+  placeholder.hidden = true;
 }
 
 function queueRefresh() {
@@ -311,9 +324,8 @@ download.addEventListener("click", async () => {
 
   try {
     const size = Number(byId("size").value);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    drawPoster(canvas, data);
+    refresh();
+    const canvas = preview;
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("PNG encoding failed");
     const url = URL.createObjectURL(blob);
@@ -336,14 +348,16 @@ download.addEventListener("click", async () => {
 export async function prepare(signal) {
   ready = false;
   refresh();
-  const current = edition;
+  const size = Number(byId("size").value);
+  const url = new URL(`./assets/member/${edition}-${size}.webp`, import.meta.url);
   const [image] = await Promise.all([
-    loadImage(new URL(editions[current].logo, import.meta.url), signal),
-    loadFont("harmony-regular.ttf", "MemberPoster", 400, signal),
-    loadFont("harmony-bold.ttf", "MemberPoster", 700, signal),
+    loadImage(url, signal),
+    loadFont("member/edit-regular.woff", "MemberPoster", 400, signal),
+    loadFont("member/edit-bold.woff", "MemberPoster", 700, signal),
   ]);
   signal.throwIfAborted();
-  logos[current] = image;
+  artwork = image;
+  if (preview.width !== size) preview.width = preview.height = size;
   ready = true;
   refresh();
 }
