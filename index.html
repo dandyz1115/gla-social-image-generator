@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="在线生成并下载 GLA 会员分布和大会参会者分布社媒图。">
+  <meta name="description" content="在线生成并下载 GLA 会员分布、大会参会者分布社媒图和区域客户经理地图。">
   <title>GLA 社媒图生成器</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=member-art">
-  <script defer src="./template-switch.js?v=member-art"></script>
+  <link rel="stylesheet" href="./style.css?v=regional-map">
+  <script defer src="./template-switch.js?v=regional-map"></script>
   <link rel="stylesheet" href="./events/events.css?v=8">
   <script src="./events/countdown.js?v=6" defer></script>
 </head>
@@ -44,8 +44,8 @@
     <div class="template-switch" role="group" aria-label="社媒图模板">
       <button type="button" aria-controls="member-template" aria-pressed="true">会员分布</button>
       <button type="button" aria-controls="attendee-template" aria-pressed="false">参会者分布</button>
+      <button id="regional-manager-map" type="button" aria-controls="manager-template" aria-pressed="false">区域客户经理地图</button>
     </div>
-    <a class="quiet" id="regional-manager-map" href="./business-pdfs/gla-regional-account-manager-map.pdf" download="GLA区域客户经理地图.pdf">↓ GLA区域客户经理地图（PDF）</a>
     <div id="member-template">
       <div class="intro">
         <h1>会员分布社媒图</h1>
@@ -78,7 +78,7 @@
           <div class="stage">
             <img id="member-placeholder" alt="GLA 会员分布默认海报" width="1080" height="1080" hidden>
             <script>
-              if (new URLSearchParams(location.search).get("template") !== "attendee") {
+              if (!["attendee", "manager"].includes(new URLSearchParams(location.search).get("template")) && location.hash !== "#regional-manager-map") {
                 const image = document.getElementById("member-placeholder");
                 image.src = "./assets/member/zh-1080.webp";
                 image.hidden = false;
@@ -131,6 +131,24 @@
           </form>
         </section>
       </div>
+    </div>
+    <div id="manager-template" hidden>
+      <div class="intro"><h1>GLA 区域客户经理地图</h1></div>
+      <section class="preview" aria-labelledby="manager-preview-title">
+        <div class="export">
+          <div><h2 id="manager-preview-title">实时预览</h2><span>2048 × 1152 px · 中英双语</span></div>
+          <button type="button" class="primary" id="manager-download" disabled>↓ 下载 PNG</button>
+          <button type="button" class="quiet retry-load" hidden>重新加载</button>
+          <p role="status"></p>
+        </div>
+        <div class="stage"><canvas id="manager-poster" width="2048" height="1152" role="img" aria-label="GLA 区域客户经理地图，各区域的联系人及国家名单见下方编辑区"></canvas></div>
+      </section>
+      <details class="editor" id="manager-editor"><summary>编辑联系人、头像及国家名单</summary>
+        <form id="manager-settings"><p>每行填写一个国家或地区。替换的头像仅在当前浏览器中处理。</p>
+          <div id="manager-fields"></div>
+          <button type="reset" class="quiet">全部恢复默认</button>
+        </form>
+      </details>
     </div>
     <noscript>此工具需要 JavaScript 来生成 PNG。</noscript>
     <footer>字体使用 <a href="./assets/HarmonyOS-LICENSE.txt">HarmonyOS Sans SC</a> · 会员编辑字体使用 <a href="./assets/member/NOTICE.txt">思源黑体 CN 子集</a></footer>
