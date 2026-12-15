@@ -2,7 +2,7 @@
   document.documentElement.setAttribute("data-templates-ready", "");
   const buttons = [...document.querySelectorAll(".template-switch button")];
   const modules = {};
-  const sources = { member: "./app.js?v=member-art", attendee: "./attendee-distribution/poster.js?v=grouped-metrics" };
+  const sources = { manager: "./manager-map/poster.js?v=1", member: "./app.js?v=member-art", attendee: "./attendee-distribution/poster.js?v=grouped-metrics" };
   let active, request;
   let retryNumber = 0;
 
@@ -74,11 +74,13 @@
     button.addEventListener("click", () => {
       select(key);
       const url = new URL(location.href);
-      if (key === "attendee") url.searchParams.set("template", "attendee");
+      if (key !== "member") url.searchParams.set("template", key);
       else url.searchParams.delete("template");
+      if (url.hash === "#regional-manager-map") url.hash = "";
       history.replaceState(history.state, "", url);
     });
   }
 
-  select(new URLSearchParams(location.search).get("template") === "attendee" ? "attendee" : "member");
+  const initial = new URLSearchParams(location.search).get("template");
+  select(Object.hasOwn(sources, initial) ? initial : location.hash === "#regional-manager-map" ? "manager" : "member");
 })();

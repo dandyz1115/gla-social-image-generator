@@ -123,3 +123,18 @@ footer a { color: inherit; }
 :root.poster-tool { font-family: "HarmonyOS Sans SC", system-ui, sans-serif; }
 
 #member-placeholder[hidden], #member-placeholder:not([hidden]) ~ canvas { display: none; }
+
+.template-switch { flex-wrap: wrap; max-width: 100%; }
+#manager-template .preview { position: static; }
+#manager-template .export { align-items: center; }
+#manager-template .export span, #manager-settings > p { color: var(--muted); font-size: 13px; }
+#manager-poster { width: 100%; }
+#manager-editor { margin-top: 16px; }
+#manager-editor summary { cursor: pointer; padding: 14px 20px; font-weight: 700; color: var(--blue); }
+#manager-editor details { border-top: 1px solid var(--line); }
+#manager-fields { margin: 12px 0; }
+#manager-fields summary { padding-inline: 0; }
+.manager-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 0 0 16px; }
+.manager-fields label { display: grid; align-content: start; gap: 4px; font-size: 13px; }
+.manager-fields textarea { width: 100%; padding: 7px; font: inherit; border: 1px solid var(--line); border-radius: 5px; }
+.manager-fields .country-field { grid-column: 1 / -1; }
