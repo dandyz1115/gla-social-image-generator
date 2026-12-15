@@ -6,8 +6,8 @@
   <meta name="description" content="在线生成并下载 GLA 会员分布、大会参会者分布社媒图和区域客户经理地图。">
   <title>GLA 社媒图生成器</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=regional-map">
-  <script defer src="./template-switch.js?v=regional-map"></script>
+  <link rel="stylesheet" href="./style.css?v=manager-framing">
+  <script defer src="./template-switch.js?v=manager-framing"></script>
   <link rel="stylesheet" href="./events/events.css?v=8">
   <script src="./events/countdown.js?v=6" defer></script>
 </head>
@@ -144,7 +144,7 @@
         <div class="stage"><canvas id="manager-poster" width="2048" height="1152" role="img" aria-label="GLA 区域客户经理地图，各区域的联系人及国家名单见下方编辑区"></canvas></div>
       </section>
       <details class="editor" id="manager-editor"><summary>编辑联系人、头像及国家名单</summary>
-        <form id="manager-settings"><p>每行填写一个国家或地区。替换的头像仅在当前浏览器中处理。</p>
+        <form id="manager-settings"><p>每行填写一个国家或地区。头像可在圆框内缩放和移动，图片仅在当前浏览器中处理。</p>
           <div id="manager-fields"></div>
           <button type="reset" class="quiet">全部恢复默认</button>
         </form>

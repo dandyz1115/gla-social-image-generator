@@ -1,6 +1,6 @@
 import { loadImage } from "../poster-assets.js";
 import { records } from "./records.js";
-import { render } from "./render.js";
+import { render, drawPortrait, portraitBounds } from "./render.js?v=framing";
 
 const panel = document.getElementById("manager-template");
 const form = document.getElementById("manager-settings");
@@ -8,14 +8,18 @@ const download = document.getElementById("manager-download");
 const status = panel.querySelector('[role="status"]');
 const canvas = document.getElementById("manager-poster");
 const ctx = canvas.getContext("2d");
-const entries = records.map(record => ({ ...record }));
+const defaultCrop = { zoom: 1, offsetX: 0, offsetY: 0 };
+const entries = records.map(record => ({ ...record, ...defaultCrop }));
 const assetFiles = { logo: "../assets/gla-blue.svg", world: "./world.webp" };
 for (const { photo } of records) assetFiles[photo] = "./" + photo + ".webp";
 let assets;
 const pending = new Map();
+const cropPreviews = [];
 
 function paint() {
-  if (assets) render(ctx, entries, assets);
+  if (!assets) return;
+  render(ctx, entries, assets);
+  cropPreviews.forEach(refresh => refresh());
 }
 function updateDownload() {
   download.disabled = !assets || pending.size > 0;
@@ -65,6 +69,84 @@ function refreshSummary(index) {
   const { region, name } = entries[index];
   summaries[index].textContent = [region, name].filter(Boolean).join(" · ") || "区域联系人";
 }
+function addCropControls(fields, entry) {
+  const group = document.createElement("fieldset");
+  group.className = "crop-controls";
+  const legend = document.createElement("legend");
+  legend.textContent = "圆框内的人像位置";
+  group.append(legend);
+  const preview = document.createElement("canvas");
+  preview.width = preview.height = 216;
+  preview.setAttribute("aria-label", "头像裁切预览，可拖动头像或使用位置滑块");
+  group.append(preview);
+  const previewContext = preview.getContext("2d");
+  const face = () => entry.avatar || assets?.[entry.photo];
+  const refresh = () => {
+    if (face() && fields.closest("details")?.open) {
+      drawPortrait(previewContext, face(), entry, 108, 108, 108);
+    }
+  };
+  cropPreviews.push(refresh);
+  const controls = [
+    ["zoom", "缩放", 50, 300],
+    ["offsetX", "左右移动", -100, 100],
+    ["offsetY", "上下移动", -100, 100],
+  ];
+  const updateOutputs = [];
+  for (const [key, title, min, max] of controls) {
+    const input = document.createElement("input");
+    input.type = "range";
+    Object.assign(input, { min, max, defaultValue: defaultCrop[key] * 100 });
+    const label = addLabel(group, title, input);
+    const output = document.createElement("output");
+    const update = () => {
+      input.value = Math.round(entry[key] * 100);
+      output.value = input.value + "%";
+    };
+    input.setAttribute("aria-label", title);
+    label.append(output);
+    updateOutputs.push(update);
+    input.addEventListener("input", () => {
+      entry[key] = Number(input.value) / 100;
+      update();
+      paint();
+    });
+    update();
+  }
+  let drag;
+  preview.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || !face()) return;
+    const radius = preview.getBoundingClientRect().width / 2;
+    drag = { x:event.clientX, y:event.clientY, startX:entry.offsetX, startY:entry.offsetY,
+      ...portraitBounds(face(), entry, radius) };
+    preview.setPointerCapture(event.pointerId);
+  });
+  preview.addEventListener("pointermove", event => {
+    if (!drag || !preview.hasPointerCapture(event.pointerId)) return;
+    entry.offsetX = Math.max(-1, Math.min(1, drag.startX + (event.clientX-drag.x)/drag.travelX));
+    entry.offsetY = Math.max(-1, Math.min(1, drag.startY + (event.clientY-drag.y)/drag.travelY));
+    updateOutputs.forEach(update => update());
+    paint();
+  });
+  preview.addEventListener("lostpointercapture", () => { drag = null; });
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "quiet";
+  reset.textContent = "恢复默认裁切";
+  function resetCrop() {
+    Object.assign(entry, defaultCrop);
+    updateOutputs.forEach(update => update());
+    refresh();
+  }
+  reset.addEventListener("click", () => {
+    resetCrop();
+    paint();
+  });
+  form.addEventListener("reset", resetCrop);
+  group.append(reset);
+  fields.append(group);
+  return refresh;
+}
 function buildEditor() {
   entries.forEach((entry, index) => {
     const details = document.createElement("details");
@@ -96,6 +178,8 @@ function buildEditor() {
     message.setAttribute("role", "status");
     label.append(message);
     file.addEventListener("change", () => replaceAvatar(entry, file.files[0], message));
+    const refreshCrop = addCropControls(fields, entry);
+    details.addEventListener("toggle", refreshCrop);
     details.append(summary, fields);
     document.getElementById("manager-fields").append(details);
   });
@@ -110,7 +194,7 @@ form.addEventListener("submit", event => event.preventDefault());
 form.addEventListener("reset", () => {
   pending.clear();
   entries.forEach((entry,i) => {
-    Object.assign(entry, records[i], { avatar:null });
+    Object.assign(entry, records[i], defaultCrop, { avatar:null });
     refreshSummary(i);
   });
   form.querySelectorAll('[role="status"]').forEach(el => { el.textContent = ""; });

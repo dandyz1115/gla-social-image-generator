@@ -13,6 +13,25 @@ const cardLayout = [
 const cardWidth = 652;
 const font = 'Arial, "PingFang SC", "Microsoft YaHei", sans-serif';
 
+export function portraitBounds(face, crop, radius) {
+  const scale = 2 * radius * crop.zoom / Math.min(face.naturalWidth, face.naturalHeight);
+  const width = face.naturalWidth * scale, height = face.naturalHeight * scale;
+  return { width, height, travelX: Math.max(radius, width / 2 - radius), travelY: Math.max(radius, height / 2 - radius) };
+}
+
+export function drawPortrait(ctx, face, crop, cx, cy, radius) {
+  const { width, height, travelX, travelY } = portraitBounds(face, crop, radius);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "white";
+  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  ctx.drawImage(face, cx - width / 2 + crop.offsetX * travelX,
+    cy - height / 2 + crop.offsetY * travelY, width, height);
+  ctx.restore();
+}
+
 export function render(ctx, entries, assets) {
   function rect(x,y,w,h,color) { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); }
   function text(value,x,y,size,weight=400,color=ink,width) {
@@ -54,13 +73,7 @@ export function render(ctx, entries, assets) {
     text(contact,x+19,y+61,17,600,ink,381);
     text(entry.phone ? "WA: "+entry.phone : "",x+397,y+61,16,400,ink,175);
     const face=entry.avatar || assets[entry.photo];
-    const cx=x+610,cy=y+38,r=31,side=Math.min(face.naturalWidth,face.naturalHeight);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx,cy,r,0,Math.PI*2);
-    ctx.clip();
-    ctx.drawImage(face,(face.naturalWidth-side)/2,(face.naturalHeight-side)/2,side,side,cx-r,cy-r,2*r,2*r);
-    ctx.restore();
+    drawPortrait(ctx,face,entry,x+610,y+38,31);
 
     const lines=entry.countries.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
     const rows=Math.ceil(lines.length/columns);
