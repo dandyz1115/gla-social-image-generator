@@ -2,7 +2,7 @@
   document.documentElement.setAttribute("data-templates-ready", "");
   const buttons = [...document.querySelectorAll(".template-switch button")];
   const modules = {};
-  const sources = { member: "./app.js?v=editable-labels", attendee: "./attendee-distribution/poster.js?v=editable-metrics" };
+  const sources = { member: "./app.js?v=grouped-metrics", attendee: "./attendee-distribution/poster.js?v=grouped-metrics" };
   let active, request;
   let retryNumber = 0;
 

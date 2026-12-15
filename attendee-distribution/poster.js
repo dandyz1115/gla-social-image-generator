@@ -1,3 +1,4 @@
+import { groupMetric } from "../metric-format.js";
 import { metrics } from "./metrics.js";
 import { loadImage, loadFont } from "../poster-assets.js";
 import { regions } from "./regions.js?v=north-america";
@@ -45,6 +46,7 @@ const metricFields = metrics.map(([value], i) => {
   name.setAttribute("aria-label", "指标名称 " + (i + 1));
   const figure = document.createElement("input");
   Object.assign(figure, { type: "text", required: true, maxLength: 24, defaultValue: value });
+  figure.addEventListener("blur", () => { figure.value = groupMetric(figure.value); });
   figure.setAttribute("aria-label", "指标值 " + (i + 1));
   row.append(name, figure);
   get("metrics").append(row);
@@ -58,17 +60,17 @@ function drawMetricEdits(background, scale) {
   const offset = -Math.round(18 * scale) / scale;
   metricFields.forEach(({ name, figure }, i) => {
     const [value, zh, en, width] = metrics[i];
-    function update(input, original, top, height, baseline, fontSize) {
-      if (input.value.trim() === original) return;
+    function update(value, original, top, height, baseline, fontSize) {
+      if (value === original) return;
       ctx.fillStyle = background;
       ctx.fillRect(left + 2, top + offset, width - 4, height);
       ctx.textAlign = "center";
       ctx.fillStyle = blue;
       ctx.font = '700 ' + fontSize + 'px PosterNumbers, "HarmonyOS Sans SC", system-ui, sans-serif';
-      ctx.fillText(input.value.trim(), left + width / 2, baseline + offset, width - 12);
+      ctx.fillText(value, left + width / 2, baseline + offset, width - 12);
     }
-    update(figure, value, 918, 40, 952, 31);
-    update(name, language === "en" ? en : zh, 958, 36, 979, 19);
+    update(groupMetric(figure.value.trim()), value, 918, 40, 952, 31);
+    update(name.value.trim(), language === "en" ? en : zh, 958, 36, 979, 19);
     left += width;
   });
 }

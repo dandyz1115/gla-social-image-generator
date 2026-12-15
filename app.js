@@ -1,3 +1,4 @@
+import { groupMetric } from "./metric-format.js";
 import { loadFont, loadImage } from "./poster-assets.js";
 
 const regions = [
@@ -89,6 +90,7 @@ const metricFields = metrics.map(([, value], index) => {
   label.className = "metric";
   const input = document.createElement("input");
   Object.assign(input, { type: "text", maxLength: 14, defaultValue: value });
+  input.addEventListener("blur", () => { input.value = groupMetric(input.value); });
   const caption = labelInput(name, "指标名称 " + (index + 1));
   input.setAttribute("aria-label", "指标值 " + (index + 1));
   label.append(caption, input);
@@ -117,11 +119,8 @@ function readSettings() {
 }
 
 function formatMetric(value, conferenceInChinese) {
-  const match = /^(\d{1,3}(?:[,，]\d{3})+|\d+)(\.\d+)?([+＋]?)(届?)$/.exec(value);
-  if (!match) return value;
-  const [, integer, fraction = "", plus, unit] = match;
-  const grouped = integer.replace(/[,，]/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return grouped + fraction + plus + (unit || (conferenceInChinese && !fraction ? "届" : ""));
+  const grouped = groupMetric(value);
+  return conferenceInChinese && /^[\d,]+[+＋]?$/.test(grouped) ? grouped + "届" : grouped;
 }
 
 function drawPoster(canvas, data) {
