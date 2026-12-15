@@ -25,92 +25,8 @@ const fields = regions.map(region => {
   return { name, input, share };
 });
 
-const defaultOrder = regions.map((_, i) => i);
-// Counterclockwise ring order for the "中东置顶 · 欧洲左上" preset.
-const middleEastOrder = [0, 4, 2, 6, 7, 3, 5, 8, 9, 1];
-const openMiddleEastLayout = new URLSearchParams(location.search).get("layout") === "middle-east";
-let order = [...(openMiddleEastLayout ? middleEastOrder : defaultOrder)];
-let startDegrees = openMiddleEastLayout ? -35 : -15;
-let selected = null;
-let hitAreas = [];
-let drag = null;
-const positionEditor = get("position");
-const positionStatus = get("position-status");
-const choices = get("position-choices");
-const choiceButtons = regions.map((_, index) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.addEventListener("click", () => choose(index));
-  choices.append(button);
-  return button;
-});
-
-function select(index) {
-  selected = index;
-  choiceButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-  positionStatus.textContent = index === null ? "" : "已选" + fields[index].name.textContent + "，请选择另一个地区。";
-}
-
-function swap(first, second) {
-  const a = order.indexOf(first), b = order.indexOf(second);
-  [order[a], order[b]] = [order[b], order[a]];
-  select(null);
-  refresh();
-  positionStatus.textContent = fields[first].name.textContent + "与" + fields[second].name.textContent + "已交换位置。";
-}
-
-function choose(index) {
-  if (selected === null || selected === index) select(selected === index ? null : index);
-  else swap(selected, index);
-}
-
-function resetPositions() {
-  order = [...defaultOrder];
-  startDegrees = -15;
-  select(null);
-  refresh();
-  positionStatus.textContent = "已恢复默认位置。";
-}
-
-function regionAt(event) {
-  const rect = canvas.getBoundingClientRect();
-  const x = (event.clientX - rect.left) * 1080 / rect.width;
-  const y = (event.clientY - rect.top) * 1080 / rect.height - chartOffsetY;
-  for (const item of hitAreas) {
-    if (x >= item.labelLeft && x <= item.labelRight && y >= item.labelY - 25 && y <= item.labelY + 26) return item.index;
-  }
-  const radius = Math.hypot(x - 540, y - 582);
-  if (radius < 128 || radius > 226) return null;
-  const theta = Math.atan2(y - 582, x - 540);
-  const turn = 2 * Math.PI;
-  return hitAreas.find(item => ((item.start - theta) % turn + turn) % turn < item.sweep)?.index ?? null;
-}
-
-canvas.addEventListener("pointerdown", event => {
-  if (!positionEditor.open || !event.isPrimary || event.button !== 0) return;
-  const index = regionAt(event);
-  if (index === null) return;
-  drag = { index, pointer: event.pointerId };
-  canvas.setPointerCapture(event.pointerId);
-});
-canvas.addEventListener("pointerup", event => {
-  if (drag?.pointer !== event.pointerId) return;
-  const from = drag.index, to = regionAt(event);
-  drag = null;
-  if (to === null) return;
-  if (from === to) choose(to);
-  else swap(from, to);
-});
-canvas.addEventListener("lostpointercapture", () => { drag = null; });
-positionEditor.addEventListener("toggle", () => { if (!positionEditor.open) select(null); });
-get("position-middle-east").addEventListener("click", () => {
-  order = [...middleEastOrder];
-  startDegrees = -35;
-  select(null);
-  refresh();
-  positionStatus.textContent = "已应用中东置顶、欧洲左上的排布。";
-});
-get("position-reset").addEventListener("click", resetPositions);
+// Approved counterclockwise order, starting with the Middle East at the top.
+const chartOrder = [0, 4, 2, 6, 7, 3, 5, 8, 9, 1];
 
 let art;
 let ready = false;
@@ -181,8 +97,6 @@ function labels(items, side) {
       : [[item.x, item.y], [elbow, item.labelY]];
     points.push([end, item.labelY]);
     line(points, "#4983c7", 1.5);
-    item.labelLeft = side < 0 ? 12 : end;
-    item.labelRight = side < 0 ? end : 1068;
     text(item.percent, end + side * 7, item.labelY - 1, 25, align);
     if (art) {
       const x = side > 0 ? 0 : 220;
@@ -224,8 +138,8 @@ function draw(values, total, english) {
   ctx.save();
   ctx.translate(0, chartOffsetY);
   const items = [];
-  let angle = startDegrees * Math.PI / 180;
-  order.forEach(i => {
+  let angle = -35 * Math.PI / 180;
+  chartOrder.forEach(i => {
     const value = values[i];
     if (!value) return;
     const sweep = value / total * 2 * Math.PI;
@@ -242,13 +156,12 @@ function draw(values, total, english) {
       ctx.strokeStyle = "#edf6ff";
       ctx.stroke();
     }
-    items.push({ index: i, start: angle, sweep, x: 540 + 226 * Math.cos(middle), y: 582 + 226 * Math.sin(middle),
+    items.push({ index: i, x: 540 + 226 * Math.cos(middle), y: 582 + 226 * Math.sin(middle),
       side: Math.cos(middle) < 0 ? -1 : 1, name: fields[i].name.textContent, percent: fields[i].share.textContent });
     angle -= sweep;
   });
   labels(items, -1);
   labels(items, 1);
-  hitAreas = items;
   ctx.restore();
 
 }
@@ -260,8 +173,6 @@ function refresh() {
   const valid = values.every(value => Number.isSafeInteger(value) && value >= 0) && Number.isSafeInteger(total) && total > 0;
   fields.forEach((field, i) => {
     field.name.textContent = regions[i][english ? 1 : 0];
-    choiceButtons[i].textContent = field.name.textContent;
-    choiceButtons[i].setAttribute("aria-pressed", String(i === selected));
     field.input.setAttribute("aria-label", field.name.textContent + " 人数");
     field.share.textContent = valid ? (values[i] / total * 100).toFixed(2) + "%" : "—";
   });
@@ -271,7 +182,7 @@ function refresh() {
 }
 
 get("settings").addEventListener("input", refresh);
-get("settings").addEventListener("reset", () => requestAnimationFrame(resetPositions));
+get("settings").addEventListener("reset", () => requestAnimationFrame(refresh));
 get("settings").addEventListener("submit", event => event.preventDefault());
 get("download").addEventListener("click", () => {
   const size = canvas.width;
