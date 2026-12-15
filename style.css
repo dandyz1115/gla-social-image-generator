@@ -118,3 +118,6 @@ footer a { color: inherit; }
 .template-switch button { padding: 7px 17px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-weight: 700; }
 .template-switch button[aria-pressed="true"] { background: var(--blue); color: white; }
 .template-switch ~ div > .intro { margin-top: 14px; }
+
+/* Keep the homepage controls independent of the downloadable poster fonts. */
+:root.poster-tool { font-family: "HarmonyOS Sans SC", system-ui, sans-serif; }

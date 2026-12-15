@@ -1,4 +1,4 @@
-"use strict";
+import { loadFont, loadImage } from "./poster-assets.js";
 
 const regions = [
   ["Africa", 7.09, "#03295f"],
@@ -47,11 +47,7 @@ const headline = byId("headline");
 const language = byId("language");
 let edition = language.value;
 const titles = Object.fromEntries(Object.entries(editions).map(([key, item]) => [key, item.title]));
-const logos = Object.fromEntries(Object.entries(editions).map(([key, item]) => {
-  const image = new Image();
-  image.src = item.logo;
-  return [key, image];
-}));
+const logos = {};
 const blue = "#004ea2";
 const paper = "#ebf5ff";
 let ready = false;
@@ -128,7 +124,7 @@ function drawPoster(canvas, data) {
   function text(value, x, y, size, color, { weight = 400, align = "left", width = 1000 } = {}) {
     ctx.fillStyle = color;
     ctx.textAlign = align;
-    const font = (pixels) => weight + " " + pixels + "px Harmony, sans-serif";
+    const font = (pixels) => weight + " " + pixels + "px MemberPoster, sans-serif";
     ctx.font = font(size);
     const measured = ctx.measureText(value).width;
     if (measured > width) ctx.font = font(size * width / measured);
@@ -149,8 +145,10 @@ function drawPoster(canvas, data) {
   const chinese = data.edition === "zh";
   const logo = logos[data.edition];
   const logoWidth = chinese ? 204 : 237;
-  const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth;
-  ctx.drawImage(logo, 50, (173 - logoHeight) / 2, logoWidth, logoHeight);
+  if (logo) {
+    const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth;
+    ctx.drawImage(logo, 50, (173 - logoHeight) / 2, logoWidth, logoHeight);
+  }
   const right = { align: "right", weight: 700 };
   if (chinese) {
     text("共筑一个更加美好的物流世界", 1030, 81, 24, "white", right);
@@ -218,7 +216,7 @@ function drawPoster(canvas, data) {
     }
     for (const { name, value, anchor, elbow, y: labelY } of column) {
       const align = side < 0 ? "right" : "left";
-      ctx.font = "700 20px Harmony, sans-serif";
+      ctx.font = "700 20px MemberPoster, sans-serif";
       const labelWidth = Math.max(ctx.measureText(name).width, 90);
       const edge = side < 0 ? 39 + labelWidth : 1041 - labelWidth;
       const textX = side < 0 ? Math.max(edge, elbow[0] - 94) : Math.min(edge, elbow[0] + 94);
@@ -250,7 +248,7 @@ function refresh() {
   byId("total").value = (data.sum / 100).toFixed(2) + "%";
   byId("validation").textContent = data.error;
   download.disabled = !ready || exporting || Boolean(data.error);
-  if (ready) drawPoster(preview, data);
+  drawPoster(preview, data);
 }
 
 function queueRefresh() {
@@ -318,18 +316,17 @@ download.addEventListener("click", async () => {
   }
 });
 
-Promise.all([
-  ...Object.values(logos).map((image) => image.decode()),
-  document.fonts.load("400 24px Harmony", "覆盖国家数量"),
-  document.fonts.load("700 24px Harmony", "GLA会员分布"),
-])
-  .then(() => {
-    ready = true;
-    refresh();
-    exportStatus.textContent = "";
-  })
-  .catch(() => {
-    ready = false;
-    download.disabled = true;
-    exportStatus.textContent = "海报素材加载失败，请刷新页面重试。";
-  });
+export async function prepare(signal) {
+  ready = false;
+  refresh();
+  const current = edition;
+  const [image] = await Promise.all([
+    loadImage(new URL(editions[current].logo, import.meta.url), signal),
+    loadFont("harmony-regular.ttf", "MemberPoster", 400, signal),
+    loadFont("harmony-bold.ttf", "MemberPoster", 700, signal),
+  ]);
+  signal.throwIfAborted();
+  logos[current] = image;
+  ready = true;
+  refresh();
+}

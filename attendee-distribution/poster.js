@@ -1,17 +1,5 @@
-"use strict";
-
-const regions = [
-  ["中东", "Middle East", 185, "#004ea2"],
-  ["东亚", "East Asia", 157, "#195fb0"],
-  ["东南亚", "Southeast Asia", 155, "#2a70c0"],
-  ["南亚", "South Asia", 144, "#3c80cd"],
-  ["欧洲", "Europe", 128, "#5192dc"],
-  ["非洲", "Africa", 61, "#6aa5e9"],
-  ["北美", "North America", 43, "#81b4ef"],
-  ["美洲", "Americas", 23, "#9bc5f4"],
-  ["大洋洲", "Oceania", 16, "#b1d1f7"],
-  ["中亚", "Central Asia", 2, "#c4def9"],
-];
+import { loadImage, loadFont } from "../poster-assets.js";
+import { regions } from "./regions.js";
 
 const get = id => document.getElementById("attendee-" + id);
 const canvas = get("poster");
@@ -36,18 +24,11 @@ const fields = regions.map(region => {
   return { name, input, share };
 });
 
-function asset(src) {
-  const image = new Image();
-  image.src = new URL(src, import.meta.url).href;
-  return image;
-}
-
-const logo = asset("../business-pdfs/previews/shenzhen-logo.svg");
-const codes = { zh: asset("register-zh.png"), en: asset("register-en.png") };
+let art;
 let ready = false;
 
 function text(value, x, y, size, align = "left", weight = 700, color = blue) {
-  ctx.font = weight + " " + size + "px Harmony, sans-serif";
+  ctx.font = weight + " " + size + "px PosterNumbers, sans-serif";
   ctx.textAlign = align;
   ctx.fillStyle = color;
   ctx.fillText(value, x, y);
@@ -113,58 +94,26 @@ function labels(items, side) {
     points.push([end, item.labelY]);
     line(points, "#4983c7", 1.5);
     text(item.percent, end + side * 7, item.labelY - 1, 25, align);
-    text(item.name, end + side * 7, item.labelY + 22, 19, align, 400, "#243c58");
+    if (art) {
+      const x = side > 0 ? 0 : 220;
+      const baseline = 330 + item.index * 40;
+      paintArtwork(x, baseline - 25, 180, 35,
+        end + side * 7 - (side > 0 ? 10 : 170), item.labelY + 22 - 25);
+    } else {
+      text(item.name, end + side * 7, item.labelY + 22, 19, align, 400, "#243c58");
+    }
   }
 }
 
-function drawConferenceHeader(english) {
-  ctx.textAlign = "left";
-  const lines = english ? ["THE 16TH GLA GLOBAL", "LOGISTICS CONFERENCE"] : ["第十六届 GLA 全球物流企业大会"];
-  const fontSize = english ? 29 : 27;
-  ctx.font = "700 " + fontSize + "px Harmony, sans-serif";
-  const widths = lines.map(value => ctx.measureText(value).width);
-  const nameWidth = Math.ceil(Math.max(...widths));
-  const height = english ? 90 : 58;
-  const scale = .84;
-  // Align the visible numeral glyphs, independently of the font's line box.
-  ctx.font = "700 100px Harmony, sans-serif";
-  const sample = ctx.measureText("16");
-  const digitSize = (english ? height : 55) * 100 / (sample.actualBoundingBoxAscent + sample.actualBoundingBoxDescent);
-  ctx.font = "700 " + digitSize + "px Harmony, sans-serif";
-  const digits = ctx.measureText("16");
-  const baseline = (height + digits.actualBoundingBoxAscent - digits.actualBoundingBoxDescent) / 2;
-  const suffixX = Math.ceil(digits.actualBoundingBoxRight) + 3;
-  const dividerX = suffixX + (english ? 38 : 34);
-  const nameX = dividerX + (english ? 14 : 9);
-  ctx.save();
-  ctx.translate(1020 - (nameX + nameWidth) * scale, 98 - height * scale / 2);
-  ctx.scale(scale, scale);
-  text("16", 0, baseline, digitSize);
-  ctx.font = "700 28px Harmony, sans-serif";
-  text("th", suffixX, baseline - digits.actualBoundingBoxAscent + ctx.measureText("th").actualBoundingBoxAscent, 28);
-  line([[dividerX, 0], [dividerX, height]], blue, 2);
-  lines.forEach((value, i) => {
-    ctx.font = "700 " + fontSize + "px Harmony, sans-serif";
-    text(value, nameX, i * 30 + ctx.measureText(value).actualBoundingBoxAscent, fontSize);
-  });
-  ctx.fillStyle = blue;
-  ctx.fillRect(nameX, height - 26, nameWidth, 26);
-  if (english) {
-    text("6–9 MAY 2027     SHENZHEN · CHINA", nameX + nameWidth / 2, height - 6, 18, "center", 700, "white");
-  } else {
-    const dateLine = "2027年5月6–9日   中国 · 深圳";
-    ctx.font = "700 18px Harmony, sans-serif";
-    const glyphs = Array.from(dateLine);
-    const widths = glyphs.map(char => ctx.measureText(char).width);
-    const inset = 10;
-    const spacing = (nameWidth - 2 * inset - widths.reduce((a, b) => a + b, 0)) / (glyphs.length - 1);
-    let x = nameX + inset;
-    glyphs.forEach((char, i) => {
-      text(char, x, height - 6, 18, "left", 700, "white");
-      x += widths[i] + spacing;
-    });
-  }
-  ctx.restore();
+// The approved artwork has native 1080 and 2048 versions. Its transparent
+// middle holds complete region captions; the chart and percentages stay live.
+function paintArtwork(x, y, w, h, dx = x, dy = y) {
+  const scale = canvas.width / 1080;
+  const sx = Math.round(x * scale), sy = Math.round(y * scale);
+  const width = Math.round((x + w) * scale) - sx;
+  const height = Math.round((y + h) * scale) - sy;
+  const px = Math.round(dx * scale) / scale, py = Math.round(dy * scale) / scale;
+  ctx.drawImage(art, sx, sy, width, height, px, py, width / scale, height / scale);
 }
 
 function draw(values, total, english) {
@@ -176,17 +125,14 @@ function draw(values, total, english) {
   bg.addColorStop(1, "#b9defe");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1080);
-  ctx.drawImage(logo, 58, 56, 330, 330 * 43.84 / 173.28);
-  drawConferenceHeader(english);
+  if (art) {
+    paintArtwork(0, 0, 1080, 265);
+    paintArtwork(0, 850, 1080, 230);
+  } else {
+    text(english ? "PARTICIPANTS BY REGIONS" : "参会者分布", 540, 224, 48, "center");
+  }
   ctx.save();
   ctx.translate(0, -22);
-  const title = english ? "PARTICIPANTS BY REGIONS" : "参会者分布";
-  text(title, 540, 246, 48, "center");
-  const halfWidth = ctx.measureText(title).width / 2;
-  for (const side of [-1, 1]) {
-    line([[540 + side * (halfWidth + 20), 230], [540 + side * (halfWidth + 100), 230]], blue, 3);
-  }
-
   const items = [];
   let angle = -15 * Math.PI / 180;
   values.forEach((value, i) => {
@@ -205,7 +151,7 @@ function draw(values, total, english) {
       ctx.strokeStyle = "#edf6ff";
       ctx.stroke();
     }
-    items.push({ x: 540 + 226 * Math.cos(middle), y: 582 + 226 * Math.sin(middle),
+    items.push({ index: i, x: 540 + 226 * Math.cos(middle), y: 582 + 226 * Math.sin(middle),
       side: Math.cos(middle) < 0 ? -1 : 1, name: fields[i].name.textContent, percent: fields[i].share.textContent });
     angle -= sweep;
   });
@@ -213,64 +159,6 @@ function draw(values, total, english) {
   labels(items, 1);
   ctx.restore();
 
-  ctx.save();
-  ctx.translate(0, -Math.round(18 * scale) / scale);
-  drawConferenceMetrics(english);
-  const venue = english ? "Hall 2, Shenzhen Convention and Exhibition Center" : "深圳会展中心（福田）2号馆";
-  const address = english ? "Fuhua Third Road, Futian District, Shenzhen, China" : "中国深圳市福田区福华三路";
-  text(venue, 58, 1026, 20);
-  const addressBaseline = 1051;
-  text(address, 58, addressBaseline, 18, "left", 400);
-  drawRegistration(english, addressBaseline + ctx.measureText(address).actualBoundingBoxDescent);
-  ctx.restore();
-}
-
-function drawConferenceMetrics(english) {
-  const metrics = [
-    ["150,000+", "一对一洽谈", "1-on-1 Meetings", 180],
-    ["15,000+ m²", "场地规模", "Event Space", 190],
-    ["3,000+", "企业家代表", "Participants", 150],
-    ["350+", "专业国际展台", "Booths", 142],
-    ["130+", "国家", "Countries", 112],
-  ];
-  let left = 58;
-  ctx.strokeStyle = "#649ace";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(left, 916, 774, 80);
-  metrics.forEach(([value, zh, en, width], i) => {
-    if (i) line([[left, 926], [left, 986]], "#649ace", 1.5);
-    const center = left + width / 2;
-    text(value, center, 952, 31, "center");
-    text(english ? en : zh, center, 979, 19, "center");
-    left += width;
-  });
-}
-
-function drawRegistration(english, bottom) {
-  const code = codes[english ? "en" : "zh"];
-  const scale = canvas.width / 1080;
-  // The source includes the four-module quiet zone. Snap every module to
-  // whole output pixels so the code stays crisp at both export resolutions.
-  const modules = code.naturalWidth / 4;
-  const size = modules * Math.round(3 * scale) / scale;
-  const left = Math.round((952 - size / 2) * scale) / scale;
-  const top = Math.round((bottom - size - 16) * scale) / scale;
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(left, top, size, size + 16, 7);
-  ctx.clip();
-  ctx.fillStyle = "white";
-  ctx.fillRect(left, top, size, size + 16);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(code, left, top, size, size);
-  const caption = english ? "REGISTER" : "立即报名";
-  ctx.font = "700 16px Harmony, sans-serif";
-  const ink = ctx.measureText(caption);
-  const lastModuleEdge = top + size - 4 * size / modules;
-  const cardBottom = top + size + 16;
-  const baseline = (lastModuleEdge + cardBottom + ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2;
-  text(caption, left + size / 2, baseline, 16, "center", 700, "#172638");
-  ctx.restore();
 }
 
 function refresh() {
@@ -285,18 +173,12 @@ function refresh() {
   });
   get("validation").textContent = valid ? "" : "请输入有效的非负整数，至少一个地区的人数须大于零。";
   get("download").disabled = !ready || !valid;
-  if (ready) draw(valid ? values : [], total, english);
+  draw(valid ? values : [], total, english);
 }
 
 get("settings").addEventListener("input", refresh);
 get("settings").addEventListener("reset", () => requestAnimationFrame(refresh));
 get("settings").addEventListener("submit", event => event.preventDefault());
-get("language").addEventListener("change", refresh);
-get("size").addEventListener("change", () => {
-  canvas.width = canvas.height = Number(get("size").value);
-  if (ready) get("export-status").textContent = "";
-  refresh();
-});
 get("download").addEventListener("click", () => {
   const size = canvas.width;
   const name = "GLA-16-Attendee-Distribution-" + get("language").value + "-" + size + ".png";
@@ -316,7 +198,19 @@ get("download").addEventListener("click", () => {
   }, "image/png");
 });
 
-refresh();
-Promise.all([logo.decode(), codes.zh.decode(), codes.en.decode(), document.fonts.load("700 24px Harmony"), document.fonts.load("400 24px Harmony")])
-  .then(() => { ready = true; get("export-status").textContent = ""; refresh(); })
-  .catch(() => { get("export-status").textContent = "海报素材加载失败，请刷新重试。"; });
+export async function prepare(signal) {
+  ready = false;
+  art = null;
+  const size = Number(get("size").value);
+  if (canvas.width !== size) canvas.width = canvas.height = size;
+  refresh();
+  const lang = get("language").value;
+  const [image] = await Promise.all([
+    loadImage(new URL(`artwork/${lang}-${size}.webp`, import.meta.url), signal),
+    loadFont("harmony-latin-bold.ttf", "PosterNumbers", 700, signal),
+  ]);
+  signal.throwIfAborted();
+  art = image;
+  ready = true;
+  refresh();
+}
