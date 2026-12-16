@@ -54,13 +54,14 @@ form.innerHTML = `<div class="manager-fields">
     <label>二维码图片<input type="file" name="${id}" accept="image/png,image/jpeg,image/webp"></label>
     <details class="qr-adjust" data-key="${id}"><summary>调整 ${label} 码区</summary>
       <div class="qr-inspect" aria-hidden="true"><canvas width="300" height="300"></canvas>${guideFrames()}</div>
-      <p>蓝色实线为 10 × 10 mm 码区，橙色虚线为静区。缩小后可在框内平移。</p>
+      <p>蓝色实线为 10 × 10 mm 码区，橙色虚线为静区。调整缩放后可平移。</p>
       ${qrAdjustments.map(([suffix, title, min, max, initial]) => `<label>${title}<input type="range" name="${id}${suffix}" min="${min}" max="${max}" value="${initial}"></label>`).join("")}
-      <button type="button" class="quiet" data-fit="${id}">恢复标准位置</button>
+      <button type="button" class="quiet" data-fit="${id}">重新自动对齐</button>
+      <p role="status" data-alignment></p>
     </details>
     <label>码下文字<input name="${id}Label" maxlength="64" value="${label}"></label>
   </fieldset>`).join("")}
-</div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status"></p>`;
+</div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status" class="upload-status"></p>`;
 const standardAddress = ["1819, 18th Floor, Hongchang Plaza,", "Shennan Dong Road No. 2001, Shenzhen, China"];
 form.elements.address.defaultValue = standardAddress.join(" ");
 form.elements.office.defaultValue = "+86-755-2512 7661";
@@ -110,31 +111,27 @@ function portrait(centerX, centerY) {
   ctx.restore();
 }
 
-// Locate the code's ink so source padding does not change its printed size.
-function qrBounds(image) {
-  const sample = document.createElement("canvas");
-  const scale = Math.min(1, 640 / Math.max(image.width, image.height));
-  sample.width = Math.max(1, Math.round(image.width * scale));
-  sample.height = Math.max(1, Math.round(image.height * scale));
-  const probe = sample.getContext("2d");
-  probe.fillStyle = "white";
-  probe.fillRect(0, 0, sample.width, sample.height);
-  probe.drawImage(image, 0, 0, sample.width, sample.height);
-  const { data } = probe.getImageData(0, 0, sample.width, sample.height);
-  let left = sample.width, right = -1, top = sample.height, bottom = -1;
-  for (let y = 0; y < sample.height; y++) {
-    for (let x = 0; x < sample.width; x++) {
-      const i = (y * sample.width + x) * 4;
-      if (Math.min(data[i], data[i + 1], data[i + 2]) > 200) continue;
-      left = Math.min(x, left);
-      right = Math.max(x, right);
-      top = Math.min(y, top);
-      bottom = Math.max(y, bottom);
-    }
+async function fitUploadedQr(image) {
+  let timer;
+  let result = {};
+  try {
+    result = await Promise.race([
+      import("./qr-locate.js").then(module => module.locateQr(image)),
+      new Promise(resolve => { timer = setTimeout(() => resolve({}), 8000); }),
+    ]);
+  } catch {
+    // A local decoder load failure still leaves the original available.
+  } finally {
+    clearTimeout(timer);
   }
-  if (right < left) throw new Error("Empty QR image");
-  const sx = image.width / sample.width, sy = image.height / sample.height;
-  return [left * sx, top * sy, (right - left + 1) * sx, (bottom - top + 1) * sy];
+  image.bounds = result.bounds || [0, 0, image.width, image.height];
+  image.detected = Boolean(result.bounds);
+  image.fitMessage = result.message || "未能可靠定位单个正方形二维码。已保留整图，可手动调整或更换图片。";
+}
+
+const qrPositions = new Map();
+function positionKey(key) {
+  return [key, language.value, photoEnabled[language.value]].join("/");
 }
 
 function drawQr(target, key, left, top) {
@@ -146,11 +143,10 @@ function drawQr(target, key, left, top) {
   const dy = (qrInk - height * scale) / 2 * (1 + Number(value(key + "Y")) / 100);
   target.save();
   target.beginPath();
-  target.rect(left - qrMargin, top - qrMargin, qrOuter, qrOuter);
+  target.rect(left, top, qrInk, qrInk);
   target.clip();
   target.imageSmoothingEnabled = false;
-  target.drawImage(image, left + dx - sx * scale, top + dy - sy * scale,
-    image.width * scale, image.height * scale);
+  target.drawImage(image, sx, sy, width, height, left + dx, top + dy, width * scale, height * scale);
   target.restore();
 }
 
@@ -163,6 +159,11 @@ function syncQrEditor(key, x, y, visible) {
   guide.style.left = (x - qrMargin) / 620 * 100 + "%";
   guide.style.top = (y - qrMargin) * factor / canvas.height * 100 + "%";
   guide.style.width = qrOuter / 620 * 100 + "%";
+  form.elements[key + "Scale"].max = uploads[key] && !uploads[key].detected ? 400 : 100;
+  for (const [suffix, , , , initial] of qrAdjustments) {
+    form.elements[key + suffix].value = qrPositions.get(positionKey(key))?.[suffix] ?? initial;
+  }
+  details.querySelector("[data-alignment]").textContent = uploads[key]?.fitMessage || "";
   if (!details.open || !visible) return;
   const mini = details.querySelector("canvas");
   const target = mini.getContext("2d");
@@ -175,13 +176,23 @@ function syncQrEditor(key, x, y, visible) {
   }
 }
 
-function resetQr(key) {
-  for (const [suffix, , , , initial] of qrAdjustments) form.elements[key + suffix].value = initial;
+for (const [key] of qrFields) {
+  for (const [suffix] of qrAdjustments) {
+    form.elements[key + suffix].oninput = event => {
+      const id = positionKey(key);
+      const settings = qrPositions.get(id) || {};
+      settings[suffix] = event.target.value;
+      qrPositions.set(id, settings);
+    };
+  }
 }
-
 for (const details of form.querySelectorAll(".qr-adjust")) details.addEventListener("toggle", render);
-for (const button of form.querySelectorAll("[data-fit]")) button.onclick = () => {
-  resetQr(button.dataset.fit);
+for (const button of form.querySelectorAll("[data-fit]")) button.onclick = async () => {
+  const key = button.dataset.fit;
+  const id = positionKey(key);
+  const image = uploads[key];
+  if (image && !image.detected) await fitUploadedQr(image);
+  if (image === uploads[key]) qrPositions.delete(id);
   render();
 };
 
@@ -249,7 +260,7 @@ form.addEventListener("change", async event => {
   const ticket = Symbol();
   pending.set(key,ticket);
   download.disabled = true;
-  const status = form.querySelector('[role="status"]');
+  const status = form.querySelector(".upload-status");
   status.textContent = "";
   delete uploads[key];
   const url = file && URL.createObjectURL(file);
@@ -258,11 +269,13 @@ form.addEventListener("change", async event => {
       const img = new Image();
       img.src = url;
       await img.decode();
-      if (key !== "portrait") img.bounds = qrBounds(img);
+      if (key !== "portrait") await fitUploadedQr(img);
       if (pending.get(key) === ticket) {
         uploads[key] = img;
         if (key !== "portrait") {
-          resetQr(key);
+          for (const id of qrPositions.keys()) {
+            if (id.startsWith(key + "/")) qrPositions.delete(id);
+          }
           form.querySelector(`.qr-adjust[data-key="${key}"]`).open = true;
         }
       }
