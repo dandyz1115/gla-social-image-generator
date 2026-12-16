@@ -1,6 +1,6 @@
 // zxing-wasm 3.1.9 reader. All code, WASM and image processing stay on this origin.
-import { prepareZXingModule, readBarcodes } from "./vendor/zxing-wasm/reader/index.js";
-prepareZXingModule({ overrides: { locateFile: name => new URL("./vendor/zxing-wasm/reader/" + name, import.meta.url).href } });
+import { prepareZXingModule, purgeZXingModule, readBarcodes } from "./vendor/zxing-wasm/reader/index.js";
+const decoderOptions = { overrides: { locateFile: name => new URL("./vendor/zxing-wasm/reader/" + name, import.meta.url).href } };
 
 export async function locateQr(image) {
   const sample = document.createElement("canvas");
@@ -11,8 +11,12 @@ export async function locateQr(image) {
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, sample.width, sample.height);
   ctx.drawImage(image, 0, 0, sample.width, sample.height);
+  prepareZXingModule(decoderOptions);
   const results = await readBarcodes(ctx.getImageData(0, 0, sample.width, sample.height),
-    { formats: ["QRCode"], maxNumberOfSymbols: 2, tryHarder: true });
+    { formats: ["QRCode"], maxNumberOfSymbols: 2, tryHarder: true }).catch(error => {
+    purgeZXingModule();
+    throw error;
+  });
   if (results.length > 1) return { message: "检测到多个二维码。已保留整图，可手动调整或上传单码图片。" };
   if (!results.length) return {};
   const { topLeft, topRight, bottomRight, bottomLeft } = results[0].position;
