@@ -32,6 +32,8 @@ form.innerHTML = `<div class="manager-fields">
     <label>码下文字<input name="${id}Label" maxlength="64" value="${label}"></label>
   </fieldset>`).join("")}
 </div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status"></p>`;
+const standardAddress = ["1819, 18th Floor, Hongchang Plaza,", "Shennan Dong Road No. 2001, Shenzhen, China"];
+form.elements.address.defaultValue = standardAddress.join(" ");
 form.onsubmit = event => event.preventDefault();
 const value = key => form.elements[key].value.trim();
 
@@ -130,7 +132,7 @@ function render() {
   if (en) {
     const address = value("address");
     ctx.font = `400 17px ${cardFont}`;
-    let split = address.length;
+    let split = address === form.elements.address.defaultValue ? standardAddress[0].length : address.length;
     while (split > 1 && ctx.measureText(address.slice(0,split)).width > 504) split--;
     if (split < address.length && address.lastIndexOf(" ",split) > 0) split = address.lastIndexOf(" ",split);
     line(address.slice(0,split), 78, 288, 504, 17);
