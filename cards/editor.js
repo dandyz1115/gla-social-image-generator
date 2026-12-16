@@ -4,7 +4,7 @@ const canvas = panel.querySelector("canvas");
 canvas.width = 2048;
 const faceHeight = 1138;
 canvas.height = faceHeight;
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const download = panel.querySelector(".primary");
 const language = panel.querySelector("#card-lang");
 const side = panel.querySelector("#card-side");
@@ -29,6 +29,16 @@ form.innerHTML = `<div class="manager-fields">
 </div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status"></p>`;
 form.onsubmit = event => event.preventDefault();
 const value = key => form.elements[key].value.trim();
+
+function formatMobile(input) {
+  const compact = input.replace(/[\s()（）-]/g, "");
+  const match = /^(?:\+86|0086)?(1[3-9]\d)(\d{4})(\d{4})$/.exec(compact);
+  return match ? `+86 ${match[1]} ${match[2]} ${match[3]}` : input;
+}
+
+form.elements.phone.addEventListener("blur", event => {
+  event.target.value = formatMobile(event.target.value);
+});
 
 // Use installed fonts for editable text. Static master artwork retains its original lettering.
 const cardFont = '"HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
@@ -109,7 +119,7 @@ function render() {
   const titleWidth = line(title, 582, en ? 114 : 130, limit, en ? 15 : 17, en, true);
   const regionWidth = en ? line(value("region"), 582, 130, limit, 13, false, true) : 0;
   if (photo) portrait(582 - Math.max(w,titleWidth,regionWidth) - 55, en ? 85 : 106);
-  line(value("phone"), 78, 182, 330, 17);
+  line(formatMobile(form.elements.phone.value), 78, 182, 330, 17);
   if (en) line(value("office"), 78, 208, 330, 17);
   line(value("email"), 78, 235, 330, 17);
   if (en) {
