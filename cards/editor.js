@@ -116,7 +116,7 @@ async function fitUploadedQr(image) {
   let result = {};
   try {
     result = await Promise.race([
-      import("./qr-locate.js").then(module => module.locateQr(image)),
+      import("./qr-locate.js?v=retry").then(module => module.locateQr(image)),
       new Promise(resolve => { timer = setTimeout(() => resolve({}), 8000); }),
     ]);
   } catch {
