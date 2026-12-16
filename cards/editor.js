@@ -11,6 +11,7 @@ const assets = new Map();
 const uploads = {};
 const pending = new Map();
 let background;
+const photoEnabled = { zh: false, en: false };
 
 const fields = [
   ["name", "姓名", 64], ["title", "职位", 100], ["region", "地区 / 办公室", 80],
@@ -21,7 +22,7 @@ const englishOnly = new Set(["region", "office", "address"]);
 const uploadFields = [["portrait", "头像"], ["whatsapp", "WhatsApp 码"], ["wechat", "WeChat 码"]];
 form.innerHTML = `<div class="manager-fields">
   ${fields.map(([id, label, limit]) => `<label class="title-field" ${englishOnly.has(id) ? "data-en" : ""}>${label}<input name="${id}" maxlength="${limit}"></label>`).join("")}
-  <label class="title-field">头像版式<select name="layout"><option value="plain">无头像</option><option value="photo">有头像</option></select></label>
+  <label class="card-photo-toggle"><input type="checkbox" name="showPhoto">显示头像</label>
   ${uploadFields.map(([id, label]) => `<label class="title-field" ${id === "portrait" ? "data-photo" : ""}>${label}<input type="file" name="${id}" accept="image/png,image/jpeg,image/webp"></label>`).join("")}
   ${[["zoom","头像缩放",100,300,100],["x","水平裁切",0,100,50],["y","垂直裁切",0,100,50]].map(([id,label,min,max,value]) => `<label class="title-field" data-photo>${label}<input name="${id}" type="range" min="${min}" max="${max}" value="${value}"></label>`).join("")}
 </div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status"></p>`;
@@ -92,7 +93,7 @@ function render() {
   if (side.value === "back") return;
   ctx.scale(canvas.width/620, canvas.width/620);
   const en = language.value === "en";
-  const photo = value("layout") === "photo";
+  const photo = photoEnabled[language.value];
   const limit = photo ? 281 : 372;
   const name = value("name") || (en ? "Your Name" : "姓名");
   const title = value("title") || (en ? "Job Title" : "职位");
@@ -127,7 +128,19 @@ function render() {
   }
 }
 
-form.addEventListener("input", render);
+function syncPhotoControls() {
+  const enabled = photoEnabled[language.value];
+  form.elements.showPhoto.checked = enabled;
+  for (const control of form.querySelectorAll("[data-photo]")) control.hidden = !enabled;
+}
+
+form.addEventListener("input", event => {
+  if (event.target === form.elements.showPhoto) {
+    photoEnabled[language.value] = event.target.checked;
+    syncPhotoControls();
+  }
+  render();
+});
 form.addEventListener("change", async event => {
   const input = event.target;
   if (input.type !== "file") return;
@@ -169,7 +182,7 @@ export async function prepare(signal) {
   const key = language.value + "-" + side.value;
   background = null;
   for (const element of form.querySelectorAll("[data-en]")) element.hidden = language.value !== "en";
-  for (const element of form.querySelectorAll("[data-photo]")) element.hidden = value("layout") !== "photo";
+  syncPhotoControls();
   if (!assets.has(key)) {
     const img = new Image();
     img.src = new URL(key + ".png", import.meta.url);
