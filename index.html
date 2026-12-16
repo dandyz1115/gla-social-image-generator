@@ -7,7 +7,7 @@
   <title>GLA 社媒图生成器</title>
   <link rel="icon" href="./assets/gla-blue.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=cards2">
-  <script defer src="./template-switch.js?v=cards3"></script>
+  <script defer src="./template-switch.js?v=cards4"></script>
   <link rel="stylesheet" href="./events/events.css?v=8">
   <script src="./events/countdown.js?v=6" defer></script>
 </head>
@@ -48,12 +48,12 @@
       <button type="button" aria-controls="card-template" aria-pressed="false">GLA名片</button>
     </div>
     <div id="card-template" hidden>
-      <div class="intro"><h1>GLA名片</h1><p>填写名片资料，分别下载正面和背面。照片和二维码仅在当前浏览器处理。</p></div>
+      <div class="intro"><h1>GLA名片</h1><p>填写名片资料，下载单面或正反面拼接图。照片和二维码仅在当前浏览器处理。</p></div>
       <div class="workspace">
-        <section class="preview"><header class="panel-head"><h2>实时预览</h2><span>90 × 50 mm 比例</span></header>
+        <section class="preview"><header class="panel-head"><h2>实时预览</h2><span>单面 90 × 50 mm</span></header>
           <div class="export"><label>名片语言<select id="card-lang"><option value="zh">中文版</option><option value="en">English</option></select></label>
-          <label>预览面<select id="card-side"><option value="front">正面</option><option value="back">背面</option></select></label>
-          <button class="primary" type="button" disabled>↓ 下载当前面 PNG</button><button class="quiet retry-load" hidden>重新加载</button><p role="status"></p></div>
+          <label>预览面<select id="card-side"><option value="front">正面</option><option value="back">背面</option><option value="stacked">正反面拼接</option></select></label>
+          <button class="primary" type="button" disabled>↓ 下载当前预览 PNG</button><button class="quiet retry-load" hidden>重新加载</button><p role="status"></p></div>
           <div class="stage"><canvas id="card-canvas" aria-label="名片预览"></canvas></div>
         </section>
         <section class="editor"><header class="panel-head"><h2>名片资料</h2></header><form id="card-form"></form></section>

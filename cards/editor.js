@@ -2,7 +2,8 @@ const panel = document.querySelector("#card-template");
 const form = panel.querySelector("form");
 const canvas = panel.querySelector("canvas");
 canvas.width = 2048;
-canvas.height = 1138;
+const faceHeight = 1138;
+canvas.height = faceHeight;
 const ctx = canvas.getContext("2d");
 const download = panel.querySelector(".primary");
 const language = panel.querySelector("#card-lang");
@@ -10,7 +11,7 @@ const side = panel.querySelector("#card-side");
 const assets = new Map();
 const uploads = {};
 const pending = new Map();
-let background;
+let faces;
 const photoEnabled = { zh: false, en: false };
 
 const fields = [
@@ -90,9 +91,13 @@ function qrBounds(image) {
 }
 
 function render() {
-  if (!background) return;
+  if (!faces) return;
+  const height = faceHeight * faces.length;
+  if (canvas.height !== height) canvas.height = height;
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+  faces.forEach((image, index) => {
+    ctx.drawImage(image, 0, index * faceHeight, canvas.width, faceHeight);
+  });
   if (side.value === "back") return;
   ctx.scale(canvas.width/620, canvas.width/620);
   const en = language.value === "en";
@@ -169,7 +174,7 @@ form.addEventListener("change", async event => {
   } finally {
     if (url) URL.revokeObjectURL(url);
     if (pending.get(key) === ticket) pending.delete(key);
-    download.disabled = !background || pending.size > 0;
+    download.disabled = !faces || pending.size > 0;
     render();
   }
 });
@@ -181,19 +186,27 @@ download.onclick = () => {
   link.click();
 };
 
+async function loadFace(key) {
+  if (!assets.has(key)) {
+    const image = new Image();
+    image.src = new URL(key + ".png", import.meta.url);
+    const loading = image.decode().then(() => image).catch(error => {
+      assets.delete(key);
+      throw error;
+    });
+    assets.set(key, loading);
+  }
+  return assets.get(key);
+}
+
 export async function prepare(signal) {
-  const key = language.value + "-" + side.value;
-  background = null;
+  faces = null;
   for (const element of form.querySelectorAll("[data-en]")) element.hidden = language.value !== "en";
   syncPhotoControls();
-  if (!assets.has(key)) {
-    const img = new Image();
-    img.src = new URL(key + ".png", import.meta.url);
-    await img.decode();
-    assets.set(key,img);
-  }
+  const sides = side.value === "stacked" ? ["front", "back"] : [side.value];
+  const images = await Promise.all(sides.map(face => loadFace(language.value + "-" + face)));
   signal.throwIfAborted();
-  background = assets.get(key);
+  faces = images;
   render();
   download.disabled = pending.size > 0;
 }
