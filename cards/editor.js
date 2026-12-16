@@ -34,6 +34,7 @@ form.innerHTML = `<div class="manager-fields">
 </div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status"></p>`;
 const standardAddress = ["1819, 18th Floor, Hongchang Plaza,", "Shennan Dong Road No. 2001, Shenzhen, China"];
 form.elements.address.defaultValue = standardAddress.join(" ");
+form.elements.office.defaultValue = "+86-755-2512 7661";
 form.onsubmit = event => event.preventDefault();
 const value = key => form.elements[key].value.trim();
 
