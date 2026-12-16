@@ -153,3 +153,14 @@ footer a { color: inherit; }
 .card-photo-toggle input { min-height: 0; }
 
 #card-form .card-qr-field { display: grid; gap: 8px; margin: 0; }
+
+.card-sheet { width: 100%; position: relative; }
+.qr-frame { position: absolute; aspect-ratio: 1; pointer-events: none; outline: 1px dashed #c05400; }
+.qr-frame > span { position: absolute; inset: var(--qr-inset); outline: 1px solid #147dc2; }
+.qr-adjust summary { cursor: pointer; padding-block: 8px; }
+.qr-inspect { position: relative; width: min(160px, 100%); margin: 8px auto; }
+.qr-inspect canvas { width: 100%; height: auto; box-shadow: none; }
+.qr-inspect .qr-frame { inset: 0; }
+.qr-adjust p { font-size: 13px; color: var(--muted); }
+.qr-adjust input[type=range] { width: 100%; }
+@media print { .qr-frame, .qr-adjust { display: none; } }

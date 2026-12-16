@@ -20,7 +20,30 @@ const fields = [
   ["address", "英文地址", 180],
 ];
 const englishOnly = new Set(["region", "office", "address"]);
-const qrFields = [["whatsapp", "WhatsApp", 425], ["wechat", "WeChat", 513]];
+const qrFields = [["whatsapp", "WhatsApp"], ["wechat", "WeChat"]];
+// Master PDF path bounds in the 620-unit front-face coordinate system.
+const qrInk = 620 / 9;
+const qrMargin = 6.72;
+const qrOuter = qrInk + 2 * qrMargin;
+panel.style.setProperty("--qr-inset", (100 * qrMargin / qrOuter) + "%");
+const standardQr = { whatsapp: [424.67, 149.68], wechat: [512.65, 149.42] };
+const photoZhQr = { whatsapp: [428.21, 158.96], wechat: [512.63, 158.45] };
+const qrAdjustments = [["Scale", "码区缩放", 70, 100, 100], ["X", "水平位置", -100, 100, 0], ["Y", "垂直位置", -100, 100, 0]];
+
+function guideFrames() {
+  return '<span class="qr-frame"><span></span></span>';
+}
+const sheet = document.createElement("div");
+sheet.className = "card-sheet";
+canvas.replaceWith(sheet);
+sheet.append(canvas);
+const guides = new Map(qrFields.map(([key]) => {
+  sheet.insertAdjacentHTML("beforeend", guideFrames());
+  const guide = sheet.lastElementChild;
+  guide.hidden = true;
+  guide.setAttribute("aria-hidden", "true");
+  return [key, guide];
+}));
 form.innerHTML = `<div class="manager-fields">
   ${fields.map(([id, label, limit]) => `<label class="title-field" ${englishOnly.has(id) ? "data-en" : ""}>${label}<input name="${id}" maxlength="${limit}"></label>`).join("")}
   <label class="card-photo-toggle"><input type="checkbox" name="showPhoto">显示头像</label>
@@ -29,6 +52,12 @@ form.innerHTML = `<div class="manager-fields">
   ${qrFields.map(([id, label]) => `<fieldset class="card-qr-field"><legend>${label}</legend>
     <label class="card-photo-toggle"><input type="checkbox" name="${id}Visible" checked>显示 ${label} 码</label>
     <label>二维码图片<input type="file" name="${id}" accept="image/png,image/jpeg,image/webp"></label>
+    <details class="qr-adjust" data-key="${id}"><summary>调整 ${label} 码区</summary>
+      <div class="qr-inspect" aria-hidden="true"><canvas width="300" height="300"></canvas>${guideFrames()}</div>
+      <p>蓝色实线为 10 × 10 mm 码区，橙色虚线为静区。缩小后可在框内平移。</p>
+      ${qrAdjustments.map(([suffix, title, min, max, initial]) => `<label>${title}<input type="range" name="${id}${suffix}" min="${min}" max="${max}" value="${initial}"></label>`).join("")}
+      <button type="button" class="quiet" data-fit="${id}">恢复标准位置</button>
+    </details>
     <label>码下文字<input name="${id}Label" maxlength="64" value="${label}"></label>
   </fieldset>`).join("")}
 </div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status"></p>`;
@@ -108,6 +137,54 @@ function qrBounds(image) {
   return [left * sx, top * sy, (right - left + 1) * sx, (bottom - top + 1) * sy];
 }
 
+function drawQr(target, key, left, top) {
+  const image = uploads[key];
+  if (!image) return;
+  const [sx, sy, width, height] = image.bounds;
+  const scale = qrInk / Math.max(width, height) * Number(value(key + "Scale")) / 100;
+  const dx = (qrInk - width * scale) / 2 * (1 + Number(value(key + "X")) / 100);
+  const dy = (qrInk - height * scale) / 2 * (1 + Number(value(key + "Y")) / 100);
+  target.save();
+  target.beginPath();
+  target.rect(left - qrMargin, top - qrMargin, qrOuter, qrOuter);
+  target.clip();
+  target.imageSmoothingEnabled = false;
+  target.drawImage(image, left + dx - sx * scale, top + dy - sy * scale,
+    image.width * scale, image.height * scale);
+  target.restore();
+}
+
+function syncQrEditor(key, x, y, visible) {
+  const details = form.querySelector(`.qr-adjust[data-key="${key}"]`);
+  details.hidden = !visible;
+  const guide = guides.get(key);
+  guide.hidden = !visible || !details.open || side.value === "back" || !faces;
+  const factor = canvas.width / 620;
+  guide.style.left = (x - qrMargin) / 620 * 100 + "%";
+  guide.style.top = (y - qrMargin) * factor / canvas.height * 100 + "%";
+  guide.style.width = qrOuter / 620 * 100 + "%";
+  if (!details.open || !visible) return;
+  const mini = details.querySelector("canvas");
+  const target = mini.getContext("2d");
+  target.setTransform(mini.width / qrOuter, 0, 0, mini.height / qrOuter, 0, 0);
+  target.fillStyle = "white";
+  target.fillRect(0, 0, qrOuter, qrOuter);
+  drawQr(target, key, qrMargin, qrMargin);
+  for (const suffix of ["X", "Y"]) {
+    form.elements[key + suffix].disabled = !uploads[key] || Number(value(key + "Scale")) === 100;
+  }
+}
+
+function resetQr(key) {
+  for (const [suffix, , , , initial] of qrAdjustments) form.elements[key + suffix].value = initial;
+}
+
+for (const details of form.querySelectorAll(".qr-adjust")) details.addEventListener("toggle", render);
+for (const button of form.querySelectorAll("[data-fit]")) button.onclick = () => {
+  resetQr(button.dataset.fit);
+  render();
+};
+
 function render() {
   if (!faces) return;
   const height = faceHeight * faces.length;
@@ -116,6 +193,10 @@ function render() {
   faces.forEach((image, index) => {
     ctx.drawImage(image, 0, index * faceHeight, canvas.width, faceHeight);
   });
+  const qrLayout = language.value === "zh" && photoEnabled.zh ? photoZhQr : standardQr;
+  for (const [key] of qrFields) {
+    syncQrEditor(key, ...qrLayout[key], form.elements[key + "Visible"].checked);
+  }
   if (side.value === "back") return;
   ctx.scale(canvas.width/620, canvas.width/620);
   const en = language.value === "en";
@@ -139,19 +220,11 @@ function render() {
     line(address.slice(0,split), 78, 288, 504, 17);
     line(address.slice(split).trim(), 78, 307, 504, 17);
   }
-  const top = !en && photo ? 158 : 149;
-  for (const [key, , x] of qrFields) {
+  for (const [key] of qrFields) {
     if (!form.elements[key + "Visible"].checked) continue;
-    const img = uploads[key];
-    if (img) {
-      const [, , width, height] = img.bounds;
-      const scale = Math.min(69 / width, 69 / height);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, ...img.bounds, x + 34.5 - width * scale / 2,
-        top + 34.5 - height * scale / 2, width * scale, height * scale);
-      ctx.imageSmoothingEnabled = true;
-    }
-    line(value(key + "Label"), x + 34.5, top + 84, 79, 9, false, "center");
+    const [x, y] = qrLayout[key];
+    drawQr(ctx, key, x, y);
+    line(value(key + "Label"), x + qrInk / 2, y + 84, 79, 9, false, "center");
   }
 }
 
@@ -186,7 +259,13 @@ form.addEventListener("change", async event => {
       img.src = url;
       await img.decode();
       if (key !== "portrait") img.bounds = qrBounds(img);
-      if (pending.get(key) === ticket) uploads[key] = img;
+      if (pending.get(key) === ticket) {
+        uploads[key] = img;
+        if (key !== "portrait") {
+          resetQr(key);
+          form.querySelector(`.qr-adjust[data-key="${key}"]`).open = true;
+        }
+      }
     }
   } catch {
     if (pending.get(key) === ticket) status.textContent = "图片读取失败，请重新选择 PNG、JPEG 或 WebP。";
@@ -220,6 +299,7 @@ async function loadFace(key) {
 
 export async function prepare(signal) {
   faces = null;
+  for (const guide of guides.values()) guide.hidden = true;
   for (const element of form.querySelectorAll("[data-en]")) element.hidden = language.value !== "en";
   syncPhotoControls();
   const sides = side.value === "stacked" ? ["front", "back"] : [side.value];
