@@ -20,12 +20,17 @@ const fields = [
   ["address", "英文地址", 180],
 ];
 const englishOnly = new Set(["region", "office", "address"]);
-const uploadFields = [["portrait", "头像"], ["whatsapp", "WhatsApp 码"], ["wechat", "WeChat 码"]];
+const qrFields = [["whatsapp", "WhatsApp", 425], ["wechat", "WeChat", 513]];
 form.innerHTML = `<div class="manager-fields">
   ${fields.map(([id, label, limit]) => `<label class="title-field" ${englishOnly.has(id) ? "data-en" : ""}>${label}<input name="${id}" maxlength="${limit}"></label>`).join("")}
   <label class="card-photo-toggle"><input type="checkbox" name="showPhoto">显示头像</label>
-  ${uploadFields.map(([id, label]) => `<label class="title-field" ${id === "portrait" ? "data-photo" : ""}>${label}<input type="file" name="${id}" accept="image/png,image/jpeg,image/webp"></label>`).join("")}
+  <label class="title-field" data-photo>头像<input type="file" name="portrait" accept="image/png,image/jpeg,image/webp"></label>
   ${[["zoom","头像缩放",100,300,100],["x","水平裁切",0,100,50],["y","垂直裁切",0,100,50]].map(([id,label,min,max,value]) => `<label class="title-field" data-photo>${label}<input name="${id}" type="range" min="${min}" max="${max}" value="${value}"></label>`).join("")}
+  ${qrFields.map(([id, label]) => `<fieldset class="card-qr-field"><legend>${label}</legend>
+    <label class="card-photo-toggle"><input type="checkbox" name="${id}Visible" checked>显示 ${label} 码</label>
+    <label>二维码图片<input type="file" name="${id}" accept="image/png,image/jpeg,image/webp"></label>
+    <label>码下文字<input name="${id}Label" maxlength="64" value="${label}"></label>
+  </fieldset>`).join("")}
 </div><p>请上传仅含单个二维码的方形图片，并保留完整白边。</p><p role="status"></p>`;
 form.onsubmit = event => event.preventDefault();
 const value = key => form.elements[key].value.trim();
@@ -43,12 +48,12 @@ form.elements.phone.addEventListener("blur", event => {
 // Use installed fonts for editable text. Static master artwork retains its original lettering.
 const cardFont = '"HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
 
-function line(text, x, y, width, size, bold = false, right = false, color = "#353338") {
+function line(text, x, y, width, size, bold = false, align = "left", color = "#353338") {
   ctx.font = `${bold ? 700 : 400} ${size}px ${cardFont}`;
   const measured = ctx.measureText(text).width;
   if (measured > width) ctx.font = `${bold ? 700 : 400} ${size * width / measured}px ${cardFont}`;
   ctx.fillStyle = color;
-  ctx.textAlign = right ? "right" : "left";
+  ctx.textAlign = align;
   ctx.fillText(text, x, y);
   return ctx.measureText(text).width;
 }
@@ -115,9 +120,9 @@ function render() {
   const limit = photo ? 281 : 372;
   const name = value("name") || (en ? "Your Name" : "姓名");
   const title = value("title") || (en ? "Job Title" : "职位");
-  const w = line(name, 582, en ? 84 : 103, limit, 29, true, true, "#2156ab");
-  const titleWidth = line(title, 582, en ? 114 : 130, limit, en ? 15 : 17, en, true);
-  const regionWidth = en ? line(value("region"), 582, 130, limit, 13, false, true) : 0;
+  const w = line(name, 582, en ? 84 : 103, limit, 29, true, "right", "#2156ab");
+  const titleWidth = line(title, 582, en ? 114 : 130, limit, en ? 15 : 17, en, "right");
+  const regionWidth = en ? line(value("region"), 582, 130, limit, 13, false, "right") : 0;
   if (photo) portrait(582 - Math.max(w,titleWidth,regionWidth) - 55, en ? 85 : 106);
   line(formatMobile(form.elements.phone.value), 78, 182, 330, 17);
   if (en) line(value("office"), 78, 208, 330, 17);
@@ -132,7 +137,8 @@ function render() {
     line(address.slice(split).trim(), 78, 307, 504, 17);
   }
   const top = !en && photo ? 158 : 149;
-  for (const [key, label, x] of [["whatsapp","WhatsApp",425],["wechat","WeChat",513]]) {
+  for (const [key, , x] of qrFields) {
+    if (!form.elements[key + "Visible"].checked) continue;
     const img = uploads[key];
     if (img) {
       const [, , width, height] = img.bounds;
@@ -142,7 +148,7 @@ function render() {
         top + 34.5 - height * scale / 2, width * scale, height * scale);
       ctx.imageSmoothingEnabled = true;
     }
-    line(label, x+13, top+84, 58, 9);
+    line(value(key + "Label"), x + 34.5, top + 84, 79, 9, false, "center");
   }
 }
 
