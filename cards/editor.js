@@ -29,10 +29,13 @@ form.innerHTML = `<div class="manager-fields">
 form.onsubmit = event => event.preventDefault();
 const value = key => form.elements[key].value.trim();
 
+// Use installed fonts for editable text. Static master artwork retains its original lettering.
+const cardFont = '"HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
+
 function line(text, x, y, width, size, bold = false, right = false, color = "#353338") {
-  ctx.font = `${bold ? 700 : 400} ${size}px Harmony, sans-serif`;
+  ctx.font = `${bold ? 700 : 400} ${size}px ${cardFont}`;
   const measured = ctx.measureText(text).width;
-  if (measured > width) ctx.font = `${bold ? 700 : 400} ${size * width / measured}px Harmony, sans-serif`;
+  if (measured > width) ctx.font = `${bold ? 700 : 400} ${size * width / measured}px ${cardFont}`;
   ctx.fillStyle = color;
   ctx.textAlign = right ? "right" : "left";
   ctx.fillText(text, x, y);
@@ -106,7 +109,7 @@ function render() {
   line(value("email"), 78, 235, 330, 17);
   if (en) {
     const address = value("address");
-    ctx.font = "400 17px Harmony";
+    ctx.font = `400 17px ${cardFont}`;
     let split = address.length;
     while (split > 1 && ctx.measureText(address.slice(0,split)).width > 504) split--;
     if (split < address.length && address.lastIndexOf(" ",split) > 0) split = address.lastIndexOf(" ",split);
@@ -189,7 +192,6 @@ export async function prepare(signal) {
     await img.decode();
     assets.set(key,img);
   }
-  await Promise.all([400,700].map(weight => document.fonts.load(weight+" 16px Harmony")));
   signal.throwIfAborted();
   background = assets.get(key);
   render();
