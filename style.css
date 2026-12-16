@@ -144,3 +144,7 @@ footer a { color: inherit; }
 .crop-controls output { text-align: right; font-variant-numeric: tabular-nums; }
 .crop-controls canvas { width: 108px; height: 108px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); touch-action: none; cursor: grab; }
 .crop-controls canvas:active { cursor: grabbing; }
+
+#card-form [hidden] { display: none; }
+#card-form input { max-width: 100%; }
+#card-canvas { width: 100%; }
