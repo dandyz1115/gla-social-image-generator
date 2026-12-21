@@ -332,9 +332,7 @@ downloadPdf.onclick = async () => {
     const faceContext = faceCanvas.getContext("2d", { willReadFrequently: true });
     faceContext.drawImage(front, 0, 0, faceCanvas.width, faceHeight);
     drawFront(faceContext, qrLayout);
-    const frontPng = faceCanvas.toDataURL("image/png");
-    faceContext.drawImage(back, 0, 0, faceCanvas.width, faceHeight);
-    const pdf = await createPrintPdf(frontPng, faceCanvas.toDataURL("image/png"));
+    const pdf = await createPrintPdf(faceCanvas, back);
     const url = URL.createObjectURL(pdf);
     const link = document.createElement("a");
     link.download = `GLA-${selectedLanguage}-print.pdf`;
