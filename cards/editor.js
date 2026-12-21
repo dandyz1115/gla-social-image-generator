@@ -6,13 +6,21 @@ const faceHeight = 1138;
 canvas.height = faceHeight;
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const download = panel.querySelector(".primary");
+const downloadPdf = panel.querySelector("#card-print-pdf");
+const printStatus = panel.querySelector("#card-print-status");
 const language = panel.querySelector("#card-lang");
 const side = panel.querySelector("#card-side");
 const assets = new Map();
 const uploads = {};
 const pending = new Map();
 let faces;
+let exportingPdf = false;
 const photoEnabled = { zh: false, en: false };
+
+function syncDownloadButtons() {
+  download.disabled = !faces || pending.size > 0;
+  downloadPdf.disabled = download.disabled || exportingPdf;
+}
 
 const fields = [
   ["name", "姓名", 64], ["title", "职位", 100], ["region", "地区 / 办公室", 80],
@@ -81,7 +89,7 @@ form.elements.phone.addEventListener("blur", event => {
 // Use installed fonts for editable text. Static master artwork retains its original lettering.
 const cardFont = '"HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
 
-function line(text, x, y, width, size, bold = false, align = "left", color = "#353338") {
+function line(ctx, text, x, y, width, size, bold = false, align = "left", color = "#353338") {
   ctx.font = `${bold ? 700 : 400} ${size}px ${cardFont}`;
   const measured = ctx.measureText(text).width;
   if (measured > width) ctx.font = `${bold ? 700 : 400} ${size * width / measured}px ${cardFont}`;
@@ -91,7 +99,7 @@ function line(text, x, y, width, size, bold = false, align = "left", color = "#3
   return ctx.measureText(text).width;
 }
 
-function portrait(centerX, centerY) {
+function portrait(ctx, centerX, centerY) {
   const img = uploads.portrait;
   ctx.save();
   ctx.beginPath();
@@ -208,35 +216,40 @@ function render() {
   for (const [key] of qrFields) {
     syncQrEditor(key, ...qrLayout[key], form.elements[key + "Visible"].checked);
   }
-  if (side.value === "back") return;
-  ctx.scale(canvas.width/620, canvas.width/620);
+  if (side.value !== "back") drawFront(ctx, qrLayout);
+}
+
+function drawFront(ctx, qrLayout) {
+  ctx.save();
+  ctx.scale(ctx.canvas.width / 620, ctx.canvas.width / 620);
   const en = language.value === "en";
   const photo = photoEnabled[language.value];
   const limit = photo ? 281 : 372;
   const name = value("name") || (en ? "Your Name" : "姓名");
   const title = value("title") || (en ? "Job Title" : "职位");
-  const w = line(name, 582, en ? 84 : 103, limit, 29, true, "right", "#2156ab");
-  const titleWidth = line(title, 582, en ? 114 : 130, limit, en ? 15 : 17, en, "right");
-  const regionWidth = en ? line(value("region"), 582, 130, limit, 13, false, "right") : 0;
-  if (photo) portrait(582 - Math.max(w,titleWidth,regionWidth) - 55, en ? 85 : 106);
-  line(formatMobile(form.elements.phone.value), 78, 182, 330, 17);
-  if (en) line(value("office"), 78, 208, 330, 17);
-  line(value("email"), 78, 235, 330, 17);
+  const w = line(ctx, name, 582, en ? 84 : 103, limit, 29, true, "right", "#2156ab");
+  const titleWidth = line(ctx, title, 582, en ? 114 : 130, limit, en ? 15 : 17, en, "right");
+  const regionWidth = en ? line(ctx, value("region"), 582, 130, limit, 13, false, "right") : 0;
+  if (photo) portrait(ctx, 582 - Math.max(w,titleWidth,regionWidth) - 55, en ? 85 : 106);
+  line(ctx, formatMobile(form.elements.phone.value), 78, 182, 330, 17);
+  if (en) line(ctx, value("office"), 78, 208, 330, 17);
+  line(ctx, value("email"), 78, 235, 330, 17);
   if (en) {
     const address = value("address");
     ctx.font = `400 17px ${cardFont}`;
     let split = address === form.elements.address.defaultValue ? standardAddress[0].length : address.length;
     while (split > 1 && ctx.measureText(address.slice(0,split)).width > 504) split--;
     if (split < address.length && address.lastIndexOf(" ",split) > 0) split = address.lastIndexOf(" ",split);
-    line(address.slice(0,split), 78, 288, 504, 17);
-    line(address.slice(split).trim(), 78, 307, 504, 17);
+    line(ctx, address.slice(0,split), 78, 288, 504, 17);
+    line(ctx, address.slice(split).trim(), 78, 307, 504, 17);
   }
   for (const [key] of qrFields) {
     if (!form.elements[key + "Visible"].checked) continue;
     const [x, y] = qrLayout[key];
     drawQr(ctx, key, x, y);
-    line(value(key + "Label"), x + qrInk / 2, y + 84, 79, 9, false, "center");
+    line(ctx, value(key + "Label"), x + qrInk / 2, y + 84, 79, 9, false, "center");
   }
+  ctx.restore();
 }
 
 function syncPhotoControls() {
@@ -259,7 +272,7 @@ form.addEventListener("change", async event => {
   const file = input.files[0];
   const ticket = Symbol();
   pending.set(key,ticket);
-  download.disabled = true;
+  syncDownloadButtons();
   const status = form.querySelector(".upload-status");
   status.textContent = "";
   delete uploads[key];
@@ -285,7 +298,7 @@ form.addEventListener("change", async event => {
   } finally {
     if (url) URL.revokeObjectURL(url);
     if (pending.get(key) === ticket) pending.delete(key);
-    download.disabled = !faces || pending.size > 0;
+    syncDownloadButtons();
     render();
   }
 });
@@ -295,6 +308,46 @@ download.onclick = () => {
   link.download = `GLA-${language.value}-${side.value}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
+};
+
+downloadPdf.onclick = async () => {
+  const selectedLanguage = language.value;
+  exportingPdf = true;
+  syncDownloadButtons();
+  printStatus.textContent = "正在生成打印 PDF…";
+  try {
+    const [{ createPrintPdf }, front, back] = await Promise.all([
+      import("./print-pdf.js"),
+      loadFace(selectedLanguage + "-front"),
+      loadFace(selectedLanguage + "-back"),
+    ]);
+    if (language.value !== selectedLanguage || pending.size > 0) {
+      printStatus.textContent = "名片资料正在更新，请重新下载。";
+      return;
+    }
+    const qrLayout = selectedLanguage === "zh" && photoEnabled.zh ? photoZhQr : standardQr;
+    const faceCanvas = document.createElement("canvas");
+    faceCanvas.width = canvas.width;
+    faceCanvas.height = faceHeight;
+    const faceContext = faceCanvas.getContext("2d", { willReadFrequently: true });
+    faceContext.drawImage(front, 0, 0, faceCanvas.width, faceHeight);
+    drawFront(faceContext, qrLayout);
+    const frontPng = faceCanvas.toDataURL("image/png");
+    faceContext.drawImage(back, 0, 0, faceCanvas.width, faceHeight);
+    const pdf = await createPrintPdf(frontPng, faceCanvas.toDataURL("image/png"));
+    const url = URL.createObjectURL(pdf);
+    const link = document.createElement("a");
+    link.download = `GLA-${selectedLanguage}-print.pdf`;
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    printStatus.textContent = "";
+  } catch {
+    printStatus.textContent = "打印 PDF 生成失败，请重新下载。";
+  } finally {
+    exportingPdf = false;
+    syncDownloadButtons();
+  }
 };
 
 async function loadFace(key) {
@@ -312,6 +365,7 @@ async function loadFace(key) {
 
 export async function prepare(signal) {
   faces = null;
+  syncDownloadButtons();
   for (const guide of guides.values()) guide.hidden = true;
   for (const element of form.querySelectorAll("[data-en]")) element.hidden = language.value !== "en";
   syncPhotoControls();
@@ -320,5 +374,5 @@ export async function prepare(signal) {
   signal.throwIfAborted();
   faces = images;
   render();
-  download.disabled = pending.size > 0;
+  syncDownloadButtons();
 }
