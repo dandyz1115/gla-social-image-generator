@@ -10,8 +10,9 @@ let page;
 function showPage(number) {
   const count = Number(active.dataset.pages || 1);
   page = Math.max(1, Math.min(count, number));
+  const version = active.dataset.version ? `?v=${encodeURIComponent(active.dataset.version)}` : "";
   image.src = active.dataset.edition
-    ? `./previews/proposal-${active.dataset.edition}-${page}.webp`
+    ? `./previews/proposal-${active.dataset.edition}-${page}.webp${version}`
     : active.href;
   image.alt = count > 1 ? `${title.textContent}，第${page}页` : title.textContent;
   paging.hidden = count === 1;
