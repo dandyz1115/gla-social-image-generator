@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" role="img" aria-label="发票示意图，非真实票据">
+  <rect width="720" height="440" fill="#F2F7FC"/>
+  <rect x="170" y="36" width="380" height="370" rx="10" fill="#D8E7F5"/>
+  <rect x="158" y="25" width="380" height="370" rx="8" fill="white" stroke="#BBD3E8" stroke-width="2"/>
+  <path d="M158 33a8 8 0 0 1 8-8h364a8 8 0 0 1 8 8v55H158Z" fill="#004EA2"/>
+  <text x="181" y="67" font-family="Arial, sans-serif" font-weight="700" font-size="30" letter-spacing="3" fill="white">INVOICE</text>
+  <text x="515" y="65" text-anchor="end" font-family="Arial, sans-serif" font-weight="700" font-size="15" fill="#CBE6FF">SAMPLE</text>
+  <g fill="#ADC7DD"><rect x="182" y="110" width="111" height="9" rx="4"/><rect x="182" y="130" width="161" height="7" rx="3"/><rect x="182" y="147" width="130" height="7" rx="3"/><rect x="407" y="110" width="105" height="9" rx="4"/><rect x="429" y="130" width="83" height="7" rx="3"/><rect x="413" y="147" width="99" height="7" rx="3"/></g>
+  <rect x="182" y="177" width="332" height="145" fill="#FAFCFF" stroke="#D4E2F0" stroke-width="1.5"/>
+  <rect x="182" y="177" width="332" height="24" fill="#DCEBF8"/>
+  <path d="M182 201H514M182 225H514M182 249H514M182 273H514M182 297H514M362 177V322M443 177V322" fill="none" stroke="#C7DAEB" stroke-width="1.5"/>
+  <g fill="#BBD0E2"><rect x="194" y="209" width="115" height="7" rx="2"/><rect x="194" y="233" width="83" height="7" rx="2"/><rect x="194" y="257" width="103" height="7" rx="2"/><rect x="194" y="281" width="73" height="7" rx="2"/><rect x="374" y="208" width="43" height="7" rx="2"/><rect x="455" y="209" width="45" height="7" rx="2"/><rect x="374" y="233" width="37" height="7" rx="2"/><rect x="455" y="233" width="45" height="7" rx="2"/><rect x="374" y="258" width="45" height="7" rx="2"/><rect x="455" y="258" width="45" height="7" rx="2"/></g>
+  <text x="345" y="260" transform="rotate(-26 345 260)" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="3" fill="#004EA2" opacity="0.17">SAMPLE</text>
+  <path d="M182 349H514" stroke="#D4E2F0" stroke-width="1.5"/>
+  <text x="348" y="375" font-family="PingFang SC, Microsoft YaHei, Arial, sans-serif" font-weight="600" font-size="15" fill="#466C90" text-anchor="middle">发票示意 · 非真实票据 / NOT VALID</text>
+</svg>
