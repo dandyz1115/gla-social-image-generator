@@ -83,7 +83,10 @@ function initializeEventArchive() {
       date.textContent = formatEventDates(startsAt, endsAt);
       const detail = document.createElement("div");
       const link = document.createElement("a");
-      link.href = card.querySelector(".event-card-footer a").href;
+      const website = card.querySelector(".event-card-footer a");
+      link.href = website.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       link.textContent = card.querySelector("h2").textContent;
       detail.append(link);
 
